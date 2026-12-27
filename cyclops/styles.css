@@ -127,7 +127,21 @@ html, body {
   box-shadow: 0 0 8px #ef4444;
 }
 
-.top-actions { display: flex; align-items: center; gap: 8px; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.lang-select {
+  background: rgba(21, 16, 32, 0.94);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+}
+.lang-select:hover { border-color: #facc15; }
 
 .icon-pill {
   background: rgba(21, 16, 32, 0.92);

@@ -88,6 +88,13 @@ window.CyclopsGame = window.CyclopsGame || {};
 
       this._cacheDOM();
       this._bindUI();
+      if (window.DoomsdayI18n) {
+        window.DoomsdayI18n.mountSelector(".top-actions");
+        window.DoomsdayI18n.onChange(() => {
+          if (this.mode === "cinematic") this._evaluateCinematicTimeline(0.016, true);
+          if (this.outcomeShown) this._showOutcomeCard(this.playState.stage === "rescue", 100, 6);
+        });
+      }
       this._resizeCanvas();
       window.addEventListener("resize", () => this._resizeCanvas());
 
@@ -147,6 +154,10 @@ window.CyclopsGame = window.CyclopsGame || {};
         btnEndReplay: g("btn-end-replay"),
         btnEndTryPlay: g("btn-end-try-play"),
       };
+    }
+
+    _tr(key, fallback) {
+      return window.DoomsdayI18n ? window.DoomsdayI18n.t(key, fallback) : fallback;
     }
 
     _syncAudioPrompt() {
@@ -523,13 +534,13 @@ window.CyclopsGame = window.CyclopsGame || {};
         }
 
         if (t < 8) {
-          this._showSubtitle("GAMBIT • TRONG KHOANG X-JET", "“Chúng tôi sẽ vòng lại đón anh, Scott.”", true);
+          this._showSubtitle("GAMBIT • X-JET", this._tr("cyc.q.gambit", "“Chúng tôi sẽ vòng lại đón anh, Scott.”"), true);
         } else if (t < 15.5) {
-          this._showSubtitle("CYCLOPS • SCOTT SUMMERS", "“Không! Không! Đưa họ đi khỏi đây!”", true);
-          this.callout = { active: true, x: 278, y: 468, text: "ĐI NGAY ĐI!", sub: "ĐƯA HỌ RỜI KHỎI ĐÂY", tone: "gold", alpha: 1 };
+          this._showSubtitle("CYCLOPS • SCOTT SUMMERS", this._tr("cyc.q.no", "“Không! Không! Đưa họ đi khỏi đây!”"), true);
+          this.callout = { active: true, x: 278, y: 468, text: "GO!", sub: "X-JET EVAC", tone: "gold", alpha: 1 };
         } else {
-          this._showSubtitle("GAMBIT & CYCLOPS", "“—Bạn tôi.”   |   “—Đó là lệnh!”", true);
-          this.callout = { active: true, x: 278, y: 468, text: "ĐÓ LÀ LỆNH!", sub: "CAPTAIN CYCLOPS", tone: "crimson", alpha: 1 };
+          this._showSubtitle("GAMBIT & CYCLOPS", this._tr("cyc.q.order", "“—Bạn tôi.”   |   “—Đó là lệnh!”"), true);
+          this.callout = { active: true, x: 278, y: 468, text: this._tr("cyc.act1", "ĐÓ LÀ LỆNH!"), sub: "CAPTAIN CYCLOPS", tone: "crimson", alpha: 1 };
         }
         this._updateHUD(evacPct, 6, "ĐANG ĐEO", 22, "VISOR LIMITER • RUBY QUARTZ", "SẴN SÀNG", false);
       }
@@ -561,8 +572,8 @@ window.CyclopsGame = window.CyclopsGame || {};
         }
 
         this.audio.updateOpticBeam(isScrub ? 0 : 0.46, !isScrub);
-        this._setPhaseUI("2. Visor Blast — Ngăn quân đoàn Sentinel!", "crimson");
-        this._showSubtitle("CYCLOPS • SCOTT SUMMERS", "Tia quang học qua kính Ruby-Quartz liên tục càn quét tuyến đầu Sentinel...", true);
+        this._setPhaseUI(this._tr("cyc.act2", "2. Visor Blast"), "crimson");
+        this._showSubtitle("CYCLOPS • SCOTT SUMMERS", this._tr("cyc.q.visor", "Tia quang học qua kính Ruby-Quartz liên tục càn quét tuyến đầu Sentinel..."), true);
         this._updateHUD(evacPct, 6, "ĐANG ĐEO", 62, "VISOR FOCUS • RUBY QUARTZ", "BẮN TIA", false);
       }
 
@@ -595,8 +606,8 @@ window.CyclopsGame = window.CyclopsGame || {};
             const by = lerp(lead.palmY, 560, bp);
             this.bolts.push({ x: bx, y: by, vx: -900, vy: 280, r: 16 });
           }
-          this._setPhaseUI("3. Phục kích — Pháo lòng bàn tay Sentinel!", "emerald");
-          this._showSubtitle("CẢNH BÁO • ĐỘI QUÂN SENTINEL", "Các cỗ máy Sentinel kích hoạt pháo năng lượng từ lòng bàn tay dưới lệnh Dr. Doom!", true);
+          this._setPhaseUI(this._tr("cyc.act3", "3. Phục kích"), "emerald");
+          this._showSubtitle("DOOMSDAY SENTINELS", this._tr("cyc.q.ambush", "Các cỗ máy Sentinel kích hoạt pháo năng lượng từ lòng bàn tay dưới lệnh Dr. Doom!"), true);
         } else if (p < 0.68) {
           // Impact knocks Cyclops back onto one knee, cracking his Ruby Visor!
           if (!isScrub && !this.firedAudioFlags.ambushBoom) {
@@ -628,8 +639,8 @@ window.CyclopsGame = window.CyclopsGame || {};
           if (rp > 0.68) {
             this.visorDropped = { visible: true, x: lerp(255, 304, (rp - 0.68) / 0.32), y: lerp(518, 602, (rp - 0.68) / 0.32), rot: 0.42 };
           }
-          this._setPhaseUI("3. Scott tháo bỏ kính Ruby-Quartz!", "crimson");
-          this._showSubtitle("CYCLOPS • SCOTT SUMMERS", "“Nếu chỉ còn một cơ hội cuối cùng... Cất cánh đi!”", true);
+          this._setPhaseUI(this._tr("cyc.act3", "3. Phục kích"), "crimson");
+          this._showSubtitle("CYCLOPS • SCOTT SUMMERS", this._tr("cyc.q.remove", "“Nếu chỉ còn một cơ hội cuối cùng... Cất cánh đi!”"), true);
         }
         this._updateHUD(evacPct, 6, p > 0.88 ? "ĐÃ THÁO" : "RẠN NỨT", p > 0.7 ? 88 : 15, "LIMITER FAILING", p > 0.7 ? "SẮP BÙNG NỔ" : "BỊ ÁP ĐẢO", p > 0.78);
       }
@@ -677,12 +688,12 @@ window.CyclopsGame = window.CyclopsGame || {};
         }
 
         this.audio.updateOpticBeam(isScrub ? 0 : this.unleashedPower, !isScrub);
-        this._setPhaseUI("4. UNLEASHED — Thiêu rụi toàn bộ Sentinel!", "crimson");
+        this._setPhaseUI(this._tr("cyc.act4", "4. Unleashed"), "crimson");
         this._showSubtitle(
-          p > 0.55 ? "X-JET • ĐÃ VƯỢT QUA BÃO LỬA" : "CYCLOPS • TOÀN LỰC KHÔNG GIỚI HẠN",
+          p > 0.55 ? "X-JET • EVACUATION" : "CYCLOPS • UNLEASHED",
           p > 0.55
-            ? "X-Jet bứt tốc qua bầu trời đỏ rực — toàn bộ đồng đội đã thoát nạn nhờ Scott!"
-            : "Tia quang học không kính chắn xé toạc bầu trời, làm tan chảy cả đội quân Sentinel!",
+            ? this._tr("cyc.q.xjet_safe", "X-Jet bứt tốc qua bầu trời đỏ rực — toàn bộ đồng đội đã thoát nạn nhờ Scott!")
+            : this._tr("cyc.q.unleash", "Tia quang học không kính chắn xé toạc bầu trời, làm tan chảy cả đội quân Sentinel!"),
           true
         );
         this._updateHUD(evacPct, aliveCount, "ĐÃ THÁO", Math.round(this.unleashedPower * 100), "UNSHIELDED OPTIC CONE", "UNLEASHED!", true);
@@ -717,8 +728,8 @@ window.CyclopsGame = window.CyclopsGame || {};
           const cp = clamp((p - 0.30) / 0.30, 0, 1);
           this.finalRestAlpha = cp < 0.8 ? clamp(cp / 0.2, 0, 1) : 1 - (cp - 0.8) / 0.2;
           this.finalRestClose = clamp(cp * 1.15, 0, 1);
-          this._setPhaseUI("5. An nghỉ — Đôi mắt khép lại", "crimson");
-          this._showSubtitle("SCOTT SUMMERS • ĐỘI TRƯỞNG X-MEN", "“Anh làm được rồi... Cả đội an toàn rồi.”", true);
+          this._setPhaseUI(this._tr("cyc.act5", "5. Final Rest"), "crimson");
+          this._showSubtitle("SCOTT SUMMERS • CAPTAIN CYCLOPS", this._tr("cyc.q.rest", "“Anh làm được rồi... Cả đội an toàn rồi.”"), true);
         } else {
           // Movie 00:42 - 00:45: Orbital Earth pierced by the crimson lance -> Tectonic Supernova!
           const fp = clamp((p - 0.60) / 0.40, 0, 1);
@@ -958,7 +969,7 @@ window.CyclopsGame = window.CyclopsGame || {};
             ps.stageTime = 0;
             this.audio.playHeroicRescue();
             this._setPhaseUI("WHAT IF • X-Jet vòng lại đón Scott!", "cyan");
-            this._showSubtitle("GAMBIT • X-JET QUAY LẠI", "“Đã bảo là sẽ vòng lại đón anh mà, Scott! Lên tàu thôi Đội trưởng!”", true);
+            this._showSubtitle("GAMBIT • X-JET", this._tr("cyc.q.rescue", "“Đã bảo là sẽ vòng lại đón anh mà, Scott! Lên tàu thôi Đội trưởng!”"), true);
           } else {
             // CANON SACRIFICE: Visor shattered during ambush -> Final Rest & Planetary Finale!
             ps.stage = "final_rest";
@@ -1193,20 +1204,20 @@ window.CyclopsGame = window.CyclopsGame || {};
       this.dom.endKills.textContent = `${kills} / 6`;
 
       if (survived) {
-        this.dom.outcomeTag.textContent = "WHAT IF • GIẢI CỨU THÀNH CÔNG";
-        this.dom.outcomeTitle.textContent = "ĐỘI TRƯỞNG CYCLOPS SỐNG SÓT!";
-        this.dom.outcomeDesc.textContent =
-          "Bạn đã chặn đứng mọi đòn pháo năng lượng của quân đoàn Sentinel, giữ nguyên kính Ruby-Quartz trước khi giải phóng UNLEASHED để X-Jet kịp vòng lại đón Scott an toàn!";
+        this.dom.outcomeTag.textContent = "WHAT IF • X-JET EXTRACTION";
+        this.dom.outcomeTitle.textContent = this._tr("cyc.end.surv_title", "ĐỘI TRƯỞNG CYCLOPS SỐNG SÓT!");
+        this.dom.outcomeDesc.textContent = this._tr("cyc.q.rescue", "X-Jet kịp vòng lại đón Scott an toàn!");
         this.dom.endPower.textContent = "SURVIVED";
-        this.dom.btnEndTryPlay.textContent = "Xem lại bản Điện ảnh Nguyên tác";
+        this.dom.btnEndReplay.textContent = this._tr("btn.replay_r", "Xem lại (R)");
+        this.dom.btnEndTryPlay.textContent = this._tr("mode.cinematic", "Điện ảnh / Đạo diễn");
       } else {
-        this.dom.outcomeTag.textContent = "SỰ HY SINH CỦA ĐỘI TRƯỞNG X-MEN";
-        this.dom.outcomeTitle.textContent = "“ĐÓ LÀ LỆNH!” — X-JET ĐÃ THOÁT AN TOÀN";
-        this.dom.outcomeDesc.textContent =
-          "Scott Summers tháo bỏ kính Ruby-Quartz, tung toàn lực tia quang học thiêu rụi toàn bộ quân đoàn Sentinel của Dr. Doom để đồng đội rời khỏi hành tinh đang sụp đổ.";
+        this.dom.outcomeTag.textContent = "CANON • X-MEN LEGACY";
+        this.dom.outcomeTitle.textContent = this._tr("cyc.end.canon_title", "“ĐÓ LÀ LỆNH!” — X-JET ĐÃ THOÁT AN TOÀN");
+        this.dom.outcomeDesc.textContent = this._tr("cyc.q.xjet_safe", "Scott Summers tháo bỏ kính Ruby-Quartz để đồng đội thoát nạn.");
         this.dom.endPower.textContent = "UNLEASHED";
+        this.dom.btnEndReplay.textContent = this._tr("btn.replay_r", "Xem lại (R)");
         this.dom.btnEndTryPlay.textContent =
-          this.mode === "play" ? "Xem bản Điện ảnh 5 phân cảnh" : "Tự cầm lái tia Quang học (Chơi nhanh)";
+          this.mode === "play" ? this._tr("mode.cinematic", "Điện ảnh / Đạo diễn") : this._tr("mode.play", "Chơi nhanh (Action)");
       }
     }
   }

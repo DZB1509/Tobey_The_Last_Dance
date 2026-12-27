@@ -17,15 +17,15 @@
 
       <div class="mode-switcher" role="tablist" aria-label="Chế độ trải nghiệm">
         <button id="btn-mode-cinematic" class="mode-btn active" role="tab" aria-selected="true" title="Xem chuỗi hoạt ảnh 2D điện ảnh và căn chỉnh thông số trực tiếp">
-          <span class="dot"></span> Điện ảnh / Đạo diễn
+          <span class="dot"></span> <span data-i18n="mode.cinematic">Điện ảnh / Đạo diễn</span>
         </button>
         <button id="btn-mode-play" class="mode-btn" role="tab" aria-selected="false" title="Tự căn góc ngắm trong Bullet-Time và kéo co với lực từ tính của Magneto">
-          <span class="dot"></span> Chơi nhanh (Action)
+          <span class="dot"></span> <span data-i18n="mode.play">Chơi nhanh (Action)</span>
         </button>
       </div>
 
       <div class="top-actions">
-        <a href="../index.html" class="icon-pill nav-link" title="Quay về Menu chọn chương">← Chọn chương</a>
+        <a href="../index.html" class="icon-pill nav-link" data-i18n="nav.back_hub" title="Quay về Menu chọn chương">← Chọn chương</a>
         <button id="btn-suit" class="icon-pill" title="Đổi diện mạo Tobey: Bỏ mặt nạ (như phim) / Đeo mặt nạ Raimi">
           <span id="suit-label">Unmasked (Phim gốc)</span>
         </button>
@@ -57,17 +57,17 @@
           </div>
           <div class="telemetry-strip" id="telemetry-strip">
             <div class="tele-item">
-              <span class="tele-label">GÓC NGẮM</span>
+              <span class="tele-label" data-i18n="tobey.hud.angle">GÓC NGẮM</span>
               <span class="tele-val" id="hud-angle">34°</span>
             </div>
             <div class="tele-sep"></div>
             <div class="tele-item">
-              <span class="tele-label">KHOẢNG CÁCH</span>
+              <span class="tele-label" data-i18n="tobey.hud.dist">KHOẢNG CÁCH</span>
               <span class="tele-val" id="hud-dist">--</span>
             </div>
             <div class="tele-sep"></div>
             <div class="tele-item">
-              <span class="tele-label">THỜI GIAN</span>
+              <span class="tele-label" data-i18n="tobey.hud.time">THỜI GIAN</span>
               <span class="tele-val" id="hud-timescale">1.00×</span>
             </div>
           </div>
@@ -83,7 +83,7 @@
                   <line x1="6" y1="7" x2="10" y2="7"></line>
                   <line x1="14" y1="7" x2="18" y2="7"></line>
                 </svg>
-                LỰC KÉO TỪ TÍNH
+                <span data-i18n="tobey.hud.mag">LỰC KÉO TỪ TÍNH</span>
               </span>
               <span class="meter-value" id="hud-mag-val">72%</span>
             </div>
@@ -128,7 +128,7 @@
         </div>
 
         <!-- Autoplay Fallback Audio Unlock Pill (hidden automatically when audio is running) -->
-        <button id="btn-unlock-audio" class="audio-unlock-pill hidden" type="button">
+        <button id="btn-unlock-audio" class="audio-unlock-pill hidden" type="button" data-i18n="audio.unlock">
           🔊 Bấm để bật âm thanh điện ảnh
         </button>
 
@@ -167,77 +167,78 @@
         <div class="slider-card">
           <div class="slider-head">
             <label for="slider-angle">
-              Góc ngắm tơ <span class="sub-en">Aim angle</span>
+              <span data-i18n="tobey.slider.angle">Góc ngắm tơ</span> <span class="sub-en">Aim angle</span>
             </label>
             <span class="slider-readout" id="val-angle">34°</span>
           </div>
           <input type="range" id="slider-angle" min="10" max="62" step="1" value="34" />
           <div class="slider-scale">
-            <span>10° Thấp</span>
-            <span class="canon-mark">34° Gốc</span>
-            <span>62° Cao</span>
+            <span>10°</span>
+            <span class="canon-mark">34°</span>
+            <span>62°</span>
           </div>
         </div>
 
         <div class="slider-card slider-card-mag">
           <div class="slider-head">
             <label for="slider-magnetic">
-              Lực kéo từ tính <span class="sub-en">Magnetic pull</span>
+              <span data-i18n="tobey.slider.mag">Lực kéo từ tính</span> <span class="sub-en">Magnetic pull</span>
             </label>
             <span class="slider-readout mag-readout" id="val-magnetic">72%</span>
           </div>
           <input type="range" id="slider-magnetic" min="0" max="100" step="1" value="72" />
           <div class="slider-scale">
-            <span>0% Tắt</span>
-            <span class="canon-mark">72% Phim gốc</span>
-            <span>100% Cực đại</span>
+            <span>0%</span>
+            <span class="canon-mark">72%</span>
+            <span>100%</span>
           </div>
         </div>
 
         <div class="slider-card">
           <div class="slider-head">
             <label for="slider-speed">
-              Tốc độ khung hình <span class="sub-en">Playback speed</span>
+              <span data-i18n="label.speed">Tốc độ khung hình</span> <span class="sub-en">Playback speed</span>
             </label>
             <span class="slider-readout" id="val-speed">1.00×</span>
           </div>
           <input type="range" id="slider-speed" min="0.35" max="1.75" step="0.05" value="1.00" />
           <div class="slider-scale">
-            <span>0.35× Slow-mo</span>
-            <span>1.00× Chuẩn</span>
-            <span>1.75× Nhanh</span>
+            <span data-i18n="scale.slow">Slow-mo</span>
+            <span data-i18n="scale.normal">Chuẩn</span>
+            <span data-i18n="scale.fast">Nhanh</span>
           </div>
         </div>
       </div>
 
       <div class="deck-footer">
         <div class="preset-group">
-          <span class="preset-label">Kịch bản nhanh:</span>
-          <button id="btn-preset-canon" class="preset-chip active" title="Cảnh gốc Doomsday: 34° / 72% lực từ tính — Trượt trong gang tấc và nổ tung">
+          <span class="preset-label" data-i18n="tobey.preset.label">Kịch bản nhanh:</span>
+          <button id="btn-preset-canon" class="preset-chip active" data-i18n="tobey.preset.canon">
             Cảnh gốc (Bi kịch)
           </button>
-          <button id="btn-preset-whatif" class="preset-chip" title="What If: Đón đầu góc 36° / 52% lực từ tính — Bắn trúng và kéo co!">
+          <button id="btn-preset-whatif" class="preset-chip" data-i18n="tobey.preset.whatif">
             What If: Bắt dính bom
           </button>
-          <button id="btn-preset-overload" class="preset-chip" title="Magneto toàn lực 96% — Kéo vọt quả bom ra khỏi tầm tơ trong nháy mắt!">
+          <button id="btn-preset-overload" class="preset-chip" data-i18n="tobey.preset.overload">
             Magneto Quá tải (96%)
           </button>
         </div>
 
         <div class="deck-actions">
-          <span class="shortcut-hint">Phím tắt: <kbd>Space</kbd> Bắn/Tương tác • <kbd>R</kbd> Chạy lại • <kbd>P</kbd> Dừng</span>
+          <span class="shortcut-hint"><kbd>Space</kbd> • <kbd>R</kbd> • <kbd>P</kbd></span>
           <button id="btn-replay" class="replay-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
-            Phát lại cảnh bắn
+            <span data-i18n="btn.replay">Phát lại cảnh</span>
           </button>
         </div>
       </div>
     </section>
   </div>
 
+  <script defer src="../shared/i18n.js"></script>
   <script defer src="src/audio.js"></script>
   <script defer src="src/vfx.js"></script>
   <script defer src="src/characters.js"></script>

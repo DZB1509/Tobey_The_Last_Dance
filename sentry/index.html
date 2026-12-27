@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SENTRY: THE VOID FALL — Avengers: Doomsday</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Strip -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="brand-badge">CHAPTER III • TWIN-EARTH INCURSION</div>
+        <h1 class="brand-title">SENTRY: <span>THE VOID FALL</span></h1>
+      </div>
+
+      <div class="mode-switcher" role="tablist">
+        <button id="btn-mode-cinematic" class="mode-btn active" role="tab" aria-selected="true">
+          <span class="dot"></span> <span data-i18n="mode.cinematic">Điện ảnh / Đạo diễn</span>
+        </button>
+        <button id="btn-mode-play" class="mode-btn" role="tab" aria-selected="false">
+          <span class="dot"></span> <span data-i18n="mode.play">Chơi nhanh (Action)</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <a href="../index.html" class="icon-pill nav-link" data-i18n="nav.back_hub">← Chọn chương</a>
+        <button id="btn-audio" class="icon-btn" title="Audio" aria-label="Audio">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Cinematic Stage -->
+    <main class="stage-wrapper">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Top-Left Phase & Twin-Earth Telemetry HUD -->
+        <div class="hud-top-left">
+          <div class="phase-pill" id="phase-pill" data-tone="gold">
+            <span class="phase-dot"></span>
+            <span class="phase-text" id="phase-text">Tầng điện ly &amp; Thập Nhẫn...</span>
+          </div>
+          <div class="telemetry-strip">
+            <div class="tele-item">
+              <span class="tele-label" data-i18n="sen.hud.sep">KHOẢNG CÁCH 2 TRÁI ĐẤT</span>
+              <span class="tele-val gold" id="hud-sep">42%</span>
+            </div>
+            <div class="tele-sep"></div>
+            <div class="tele-item">
+              <span class="tele-label" data-i18n="sen.hud.xavier">LIÊN KẾT GIÁO SƯ X</span>
+              <span class="tele-val cyan" id="hud-xavier">100%</span>
+            </div>
+            <div class="tele-sep"></div>
+            <div class="tele-item">
+              <span class="tele-label" data-i18n="sen.hud.sentry">TRẠNG THÁI SENTRY</span>
+              <span class="tele-val" id="hud-sentry">STANDBY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Right Incursion Hold Power Gauge & Pause -->
+        <div class="hud-top-right">
+          <div class="power-meter" id="power-meter">
+            <div class="meter-header">
+              <span class="meter-title">
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path>
+                </svg>
+                <span data-i18n="sen.hud.power">NĂNG LƯỢNG CHẶN INCURSION</span>
+              </span>
+              <span class="meter-value" id="hud-power-val">45%</span>
+            </div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" id="hud-power-fill" style="width: 45%"></div>
+              <div class="meter-surge-glow"></div>
+            </div>
+            <div class="meter-sub">
+              <span id="hud-power-mode">TRINITY SYNERGY</span>
+              <span id="hud-power-status" class="state-badge">CHARGING</span>
+            </div>
+          </div>
+
+          <button id="btn-play-pause" class="circle-btn" title="Pause / Play (P)">
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+            <svg id="icon-play" class="hidden" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>
+          </button>
+        </div>
+
+        <!-- Action Mode Interactive Banner -->
+        <div class="action-banner hidden" id="action-banner">
+          <div class="action-banner-inner">
+            <span class="action-key" id="action-key">SPACE / CLICK</span>
+            <span id="action-hint">Bấm đúng vòng sáng để đồng bộ Thập Nhẫn × Từ trường × Sóng biển!</span>
+          </div>
+          <div class="action-timer-track">
+            <div class="action-timer-fill" id="action-timer-fill"></div>
+          </div>
+        </div>
+
+        <!-- Dual-Front Mobile/Quick Shield Button for Professor X Defense -->
+        <button id="btn-defend-xavier" class="defend-xavier-btn hidden" type="button" data-i18n="sen.play.defend">
+          ⚡ CHẶN SÁT THỦ DOOM (E / CLICK)
+        </button>
+
+        <!-- Subtitles -->
+        <div class="subtitle-overlay" id="subtitle-overlay">
+          <div class="subtitle-speaker" id="subtitle-speaker">SHANG-CHI</div>
+          <div class="subtitle-text" id="subtitle-text">“Trông ông chẳng làm gì cả!”</div>
+        </div>
+
+        <!-- Autoplay Fallback Audio Unlock Pill -->
+        <button id="btn-unlock-audio" class="audio-unlock-pill hidden" type="button" data-i18n="audio.unlock">
+          🔊 Bấm để bật âm thanh điện ảnh
+        </button>
+
+        <!-- Outcome Card -->
+        <div class="outcome-card hidden" id="outcome-card">
+          <div class="outcome-tag" id="outcome-tag">CANON • THE VOID FALL</div>
+          <h2 class="outcome-title" id="outcome-title">THE VOID THỨC TỈNH — HAI TRÁI ĐẤT VA CHẠM</h2>
+          <p class="outcome-desc" id="outcome-desc"></p>
+          <div class="outcome-stats">
+            <div class="stat-chip"><span>Trinity Sync</span><strong id="end-sync">3 / 3</strong></div>
+            <div class="stat-chip"><span>Prof. X</span><strong id="end-xavier">FALLEN</strong></div>
+            <div class="stat-chip"><span>Sentry</span><strong id="end-sentry">THE VOID</strong></div>
+          </div>
+          <div class="outcome-actions">
+            <button id="btn-end-replay" class="primary-btn" data-i18n="btn.replay_r">Chơi / Xem lại (R)</button>
+            <button id="btn-end-alt" class="secondary-btn">What If: Sentry Đẩy lùi Trái Đất</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Director Control Deck -->
+    <section class="control-deck">
+      <div class="controls-top-row">
+        <div class="ending-branch-group">
+          <button id="btn-branch-canon" class="branch-btn active" data-i18n="sen.ending.canon">
+            Cảnh gốc: The Void &amp; Nổ tung
+          </button>
+          <button id="btn-branch-whatif" class="branch-btn branch-whatif" data-i18n="sen.ending.whatif">
+            What If: Sentry Đẩy lùi Trái Đất
+          </button>
+        </div>
+
+        <div class="act-pills" id="act-pills">
+          <button class="act-pill active" data-act="ionosphere" data-i18n="sen.act1">1. Tầng điện ly</button>
+          <button class="act-pill" data-act="trinity" data-i18n="sen.act2">2. Bộ ba hợp lực</button>
+          <button class="act-pill" data-act="sentry" data-i18n="sen.act3">3. Sentry xuất hiện</button>
+          <button class="act-pill" data-act="ambush" data-i18n="sen.act4">4. Tập kích Giáo sư X</button>
+          <button class="act-pill" data-act="climax" data-i18n="sen.act5">5. The Void / Solar</button>
+          <button class="act-pill" data-act="finale" data-i18n="sen.act6">6. Kết cục Đa Vũ Trụ</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-card">
+          <div class="slider-head">
+            <label for="slider-timeline"><span data-i18n="cyc.timeline">Dòng thời gian</span> <span class="sub-en">Timeline</span></label>
+            <span class="slider-readout" id="val-timeline">0%</span>
+          </div>
+          <input type="range" id="slider-timeline" min="0" max="100" step="0.2" value="0" />
+          <div class="slider-scale">
+            <span>0%</span><span>18% Trinity</span><span>36% Sentry</span><span class="canon-mark">56% Ambush</span><span>74% Void/Solar</span><span>88% Finale</span>
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-head">
+            <label for="slider-speed"><span data-i18n="label.speed">Tốc độ khung hình</span> <span class="sub-en">Speed</span></label>
+            <span class="slider-readout speed-readout" id="val-speed">1.00×</span>
+          </div>
+          <input type="range" id="slider-speed" min="0.25" max="1.75" step="0.05" value="1.00" />
+          <div class="slider-scale">
+            <span data-i18n="scale.slow">Slow-mo</span>
+            <span data-i18n="scale.normal">Chuẩn</span>
+            <span data-i18n="scale.fast">Nhanh</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-footer">
+        <div class="shortcut-hint">
+          <kbd>Space</kbd> / <kbd>Click</kbd> Hold &amp; Sync • <kbd>E</kbd> / <kbd>F</kbd> Shield Prof. X • <kbd>R</kbd> Replay • <kbd>P</kbd> Pause
+        </div>
+        <button id="btn-replay" class="replay-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span data-i18n="btn.replay_start">Phát lại từ đầu</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="../shared/i18n.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/vfx.js"></script>
+  <script defer src="src/characters.js"></script>
+  <script defer src="src/engine.js"></script>
+</body>
+</html>

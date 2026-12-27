@@ -111,6 +111,10 @@ window.TobeyGame = window.TobeyGame || {};
       // DOM References
       this._cacheDOM();
       this._bindUI();
+      if (window.DoomsdayI18n) {
+        window.DoomsdayI18n.mountSelector(".top-actions");
+        window.DoomsdayI18n.onChange(() => this._refreshLanguage());
+      }
       this._resizeCanvas();
       window.addEventListener("resize", () => this._resizeCanvas());
 
@@ -175,6 +179,25 @@ window.TobeyGame = window.TobeyGame || {};
         btnPresetWhatIf: document.getElementById("btn-preset-whatif"),
         btnPresetOverload: document.getElementById("btn-preset-overload"),
       };
+    }
+
+    _tr(key, fallback) {
+      return window.DoomsdayI18n ? window.DoomsdayI18n.t(key, fallback) : fallback;
+    }
+
+    _refreshLanguage() {
+      this.dom.suitLabel.textContent = this._tr(
+        this.unmasked ? "tobey.suit.unmasked" : "tobey.suit.masked",
+        this.unmasked ? "Unmasked (Phim gốc)" : "Mặt nạ Raimi"
+      );
+      if (this.phase === "RISE") {
+        this._setPhaseUI(this._tr("tobey.phase.rise", "Đứng dậy khỏi đống đổ nát"), "amber");
+        this._showSubtitle("COMMS • WOLVERINE / ALLY", this._tr("tobey.quote.rise", "“Spidey, đứng dậy đi, cả thế giới đang trông cậy vào cậu”"), true);
+      } else if (this.phase === "SAVED") {
+        this._setPhaseUI(this._tr("tobey.phase.saved", "Chiến thắng • Tobey ăn mừng!"), "success");
+        this._showSubtitle("TOBEY MAGUIRE • SPIDER-MAN", this._tr("tobey.quote.saved", "“WOOHOO!”"), true);
+      }
+      if (this.outcomeShown) this._showOutcomeCard(this.phase === "SAVED");
     }
 
     _syncAudioPrompt() {
@@ -243,7 +266,10 @@ window.TobeyGame = window.TobeyGame || {};
       this.dom.btnSuit.addEventListener("click", () => {
         this.audio.init();
         this.unmasked = !this.unmasked;
-        this.dom.suitLabel.textContent = this.unmasked ? "Unmasked (Phim gốc)" : "Mặt nạ Raimi";
+        this.dom.suitLabel.textContent = this._tr(
+          this.unmasked ? "tobey.suit.unmasked" : "tobey.suit.masked",
+          this.unmasked ? "Unmasked (Phim gốc)" : "Mặt nạ Raimi"
+        );
       });
 
       // Audio mute toggle (smartly unlocks instead of muting if autoplay was suspended!)
@@ -482,10 +508,14 @@ window.TobeyGame = window.TobeyGame || {};
       this._syncSliderReadouts();
 
       // Open with the iconic emotional plea!
-      this._setPhaseUI("Đứng dậy khỏi đống đổ nát", "amber");
+      this.dom.suitLabel.textContent = this._tr(
+        this.unmasked ? "tobey.suit.unmasked" : "tobey.suit.masked",
+        this.unmasked ? "Unmasked (Phim gốc)" : "Mặt nạ Raimi"
+      );
+      this._setPhaseUI(this._tr("tobey.phase.rise", "Đứng dậy khỏi đống đổ nát"), "amber");
       this._showSubtitle(
-        "COMMS • WOLVERINE / ĐỒNG ĐỘI",
-        "“Spidey, đứng dậy đi, cả thế giới đang trông cậy vào cậu”",
+        "COMMS • WOLVERINE / ALLY",
+        this._tr("tobey.quote.rise", "“Spidey, đứng dậy đi, cả thế giới đang trông cậy vào cậu”"),
         true
       );
     }
@@ -528,7 +558,7 @@ window.TobeyGame = window.TobeyGame || {};
       this.spidey.pose = "slingshot";
       this.targetTimeScale = 1.0;
       this.letterboxFX = 0.28;
-      this._setPhaseUI("Bắn tơ đôi đu lên!", "cyan");
+      this._setPhaseUI(this._tr("tobey.phase.slingshot", "Bắn tơ đôi đu lên!"), "cyan");
       this._setActionBanner(false);
 
       this.audio.playWebThwip(0.95);
@@ -545,7 +575,9 @@ window.TobeyGame = window.TobeyGame || {};
       this.targetTimeScale = this.mode === "play" ? 0.28 : 0.48;
       this.letterboxFX = 0.5;
       this._setPhaseUI(
-        this.mode === "play" ? "Spider-Sense • Căn góc ngắm!" : "Căn góc ngắm mục tiêu",
+        this.mode === "play"
+          ? this._tr("tobey.phase.aim_play", "Spider-Sense • Căn góc ngắm!")
+          : this._tr("tobey.phase.aim", "Căn góc ngắm mục tiêu"),
         "cyan"
       );
       this.audio.playBulletTimeEnter();
@@ -569,7 +601,7 @@ window.TobeyGame = window.TobeyGame || {};
 
       // Keep crisp cinematic slow-mo right as the organic web rockets toward the warhead!
       this.targetTimeScale = 0.56;
-      this._setPhaseUI("Bắn tơ hữu cơ!", "violet");
+      this._setPhaseUI(this._tr("tobey.phase.shot", "Bắn tơ hữu cơ!"), "violet");
       this._setActionBanner(false);
       this._showSubtitle("", "", false);
 
@@ -603,7 +635,7 @@ window.TobeyGame = window.TobeyGame || {};
       this.vfx.spawnShockwave(this.bomb.x, this.bomb.y, 130, "rgba(255,255,255,0.85)", 4, 0.35);
       this.audio.playHeroicCatch(false);
 
-      this._setPhaseUI("Kéo co với từ trường Magneto!", "amber");
+      this._setPhaseUI(this._tr("tobey.phase.tug", "Kéo co với từ trường Magneto!"), "amber");
       this.callout = {
         active: true,
         x: this.bomb.x,
@@ -659,12 +691,17 @@ window.TobeyGame = window.TobeyGame || {};
         alpha: 1,
       };
 
-      this._setPhaseUI(snappedFromTug ? "Từ trường xé đứt tơ!" : "Trượt mục tiêu • Rơi tự do", "danger");
-      this._showSubtitle(
-        "EARTH-96283 • KHOẢNH KHẮC ĐỊNH MỆNH",
+      this._setPhaseUI(
         snappedFromTug
-          ? "Từ trường của Magneto quá mạnh — sợi tơ hữu cơ đứt lìa giữa không trung..."
-          : "Chỉ thiếu vài centimet... Người Nhện bất lực nhìn quả bom trượt khỏi tầm với.",
+          ? this._tr("tobey.end.snap_title", "Từ trường xé đứt tơ!")
+          : this._tr("tobey.phase.miss", "Trượt mục tiêu • Rơi tự do"),
+        "danger"
+      );
+      this._showSubtitle(
+        "EARTH-96283 • INCURSION",
+        snappedFromTug
+          ? this._tr("tobey.quote.snapped", "Từ trường của Magneto quá mạnh — sợi tơ hữu cơ đứt lìa giữa không trung...")
+          : this._tr("tobey.quote.miss", "Chỉ thiếu vài centimet... Người Nhện bất lực nhìn quả bom trượt khỏi tầm với."),
         true
       );
       this.audio.playTragicMissChord();
@@ -687,7 +724,7 @@ window.TobeyGame = window.TobeyGame || {};
       this.vfx.triggerBlastImpulse(this.blastCenter.x, this.blastCenter.y);
       this.audio.playCataclysmicExplosion();
 
-      this._setPhaseUI("VỤ NỔ TẬN THẾ • INCURSION!", "danger");
+      this._setPhaseUI(this._tr("tobey.phase.blast", "VỤ NỔ TẬN THẾ • INCURSION!"), "danger");
       this._showSubtitle("", "", false);
     }
 
@@ -724,10 +761,10 @@ window.TobeyGame = window.TobeyGame || {};
         tone: "success",
         alpha: 1,
       };
-      this._setPhaseUI("Chiến thắng • Tobey ăn mừng!", "success");
+      this._setPhaseUI(this._tr("tobey.phase.saved", "Chiến thắng • Tobey ăn mừng!"), "success");
       this._showSubtitle(
         "TOBEY MAGUIRE • SPIDER-MAN",
-        "“WOOHOO! Vẫn còn phong độ chán — Sức mạnh càng lớn, trách nhiệm càng cao!”",
+        this._tr("tobey.quote.saved", "“WOOHOO! Vẫn còn phong độ chán — Sức mạnh càng lớn, trách nhiệm càng cao!”"),
         true
       );
     }
@@ -953,7 +990,7 @@ window.TobeyGame = window.TobeyGame || {};
           this.dangerFlash = 0.85;
           this.cam.trauma = Math.min(1, this.cam.trauma + 0.22);
           this.audio.playBombArmed();
-          this._setPhaseUI("> ARMED < • ĐÃ BẬT! Magneto ném bom!", "danger");
+          this._setPhaseUI(this._tr("tobey.phase.armed", "> ARMED < • ĐÃ BẬT! Magneto ném bom!"), "danger");
         }
 
         // Stage 2 (1.28s): Magneto hurls the armed warhead into the ruined city!
@@ -1006,10 +1043,10 @@ window.TobeyGame = window.TobeyGame || {};
         if (this.blastTime >= 2.05 && !this.implosionSfxPlayed) {
           this.implosionSfxPlayed = true;
           this.audio.playPlanetImplosion();
-          this._setPhaseUI("Trái Đất vỡ tan & bị hút vào điểm kỳ dị...", "danger");
+          this._setPhaseUI(this._tr("tobey.phase.implode", "Trái Đất vỡ tan & bị hút vào điểm kỳ dị..."), "danger");
         }
         if (this.blastTime >= 4.85) {
-          this._setPhaseUI("Earth-96283 đã biến mất vào hư không", "danger");
+          this._setPhaseUI(this._tr("tobey.phase.void", "Earth-96283 đã biến mất vào hư không"), "danger");
         }
 
         // Wait until the full shatter -> singularity collapse -> empty cosmic void completes!
@@ -1347,26 +1384,27 @@ window.TobeyGame = window.TobeyGame || {};
       this.dom.endMag.textContent = `${Math.round(this.magneticPull)}%`;
 
       if (saved) {
-        this.dom.outcomeTag.textContent = "DÒNG THỜI GIAN THAY THẾ • WHAT IF";
-        this.dom.outcomeTitle.textContent = "EARTH-96283 ĐÃ ĐƯỢC CỨU!";
-        this.dom.outcomeDesc.textContent =
-          "Tobey Maguire đã đón đầu quỹ đạo từ trường của Magneto, kéo giật quả bom Incursion ra khỏi lực hút và vô hiệu hóa kịp thời.";
-        this.dom.endMiss.textContent = "TRÚNG TÂM";
-        this.dom.btnEndTryPlay.textContent = "Thử lại ở mức lực từ tính 72% (Phim gốc)";
+        this.dom.outcomeTag.textContent = "WHAT IF • EARTH-96283";
+        this.dom.outcomeTitle.textContent = this._tr("tobey.end.saved_title", "EARTH-96283 ĐÃ ĐƯỢC CỨU!");
+        this.dom.outcomeDesc.textContent = this._tr("tobey.quote.saved", "Tobey Maguire đã đón đầu quỹ đạo từ trường của Magneto và vô hiệu hóa quả bom kịp thời.");
+        this.dom.endMiss.textContent = "LOCKED";
+        this.dom.btnEndReplay.textContent = this._tr("btn.replay_r", "Bắn lại cảnh này (R)");
+        this.dom.btnEndTryPlay.textContent = this._tr("mode.play", "Chơi nhanh (Action)");
         this._endTryMode = "canon-play";
       } else {
         const missM = Math.max(0.08, this.closestMissPx * 0.015).toFixed(2);
         const snapped = this.web.mode === "snapped";
-        this.dom.outcomeTag.textContent = "KẾT CỤC NGUYÊN TÁC • INCURSION POINT";
+        this.dom.outcomeTag.textContent = "CANON • INCURSION POINT";
         this.dom.outcomeTitle.textContent = snapped
-          ? "TỪ TRƯỜNG XÉ ĐỨT SỢI TƠ"
-          : "CÚ BẮN TRƯỢT TRONG GANG TẤC";
+          ? this._tr("tobey.end.snap_title", "TỪ TRƯỜNG XÉ ĐỨT SỢI TƠ")
+          : this._tr("tobey.end.miss_title", "CÚ BẮN TRƯỢT TRONG GANG TẤC");
         this.dom.outcomeDesc.textContent = snapped
-          ? "Dù sợi tơ hữu cơ đã bám vào vỏ bom, năng lực điều khiển từ tính quá tải của Magneto đã xé đứt nó và kích hoạt vụ nổ hủy diệt cả thành phố."
-          : "Từ trường của Magneto kéo quả bom vượt khỏi tầm tơ hữu cơ chỉ trong tích tắc. Quả bom chuyển sang > ARMED < và nuốt chửng cả đô thị.";
-        this.dom.endMiss.textContent = snapped ? "ĐỨT TƠ" : `Thiếu ${missM} m`;
+          ? this._tr("tobey.quote.snapped", "Từ trường quá tải của Magneto đã xé đứt sợi tơ.")
+          : this._tr("tobey.quote.miss", "Chỉ thiếu vài centimet...");
+        this.dom.endMiss.textContent = snapped ? "SNAP" : `${missM} m`;
+        this.dom.btnEndReplay.textContent = this._tr("btn.replay_r", "Bắn lại cảnh này (R)");
         this.dom.btnEndTryPlay.textContent =
-          this.mode === "play" ? "Thử kịch bản What If (52%)" : "Thử phá vỡ kết cục (Chơi nhanh)";
+          this.mode === "play" ? this._tr("tobey.preset.whatif", "What If") : this._tr("mode.play", "Chơi nhanh (Action)");
         this._endTryMode = this.mode === "play" ? "whatif" : "play";
       }
     }

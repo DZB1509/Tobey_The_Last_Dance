@@ -23,6 +23,11 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    if (window.DoomsdayI18n) {
+      window.DoomsdayI18n.mountSelector(".hub-lang-bar");
+      window.DoomsdayI18n.applyDOM(document);
+    }
+
     // 1. Background Multiverse Rift Canvas
     const bgCanvas = document.getElementById("hub-bg");
     const bgCtx = bgCanvas.getContext("2d");
@@ -86,10 +91,23 @@
       { x: 675, y: 642, scale: 1.26, row: 1, stridePhase: 4.5, armRaise: 0.95, palmCharge: 0.95, hitFlash: 0.85, melt: 0.58, depthAlpha: 1.0 },
     ];
 
+    // 4. LIVE PREVIEW #3: SENTRY — THE VOID FALL (Powered by real SentryGame engine!)
+    const sentryCanvas = document.getElementById("preview-sentry");
+    const sentryCtx = sentryCanvas ? sentryCanvas.getContext("2d") : null;
+    const sentryCard = document.getElementById("card-sentry");
+    const sentryVfx = sentryCanvas && window.SentryGame ? new window.SentryGame.SentryVFX(W, H) : null;
+    let hoverSentry = false;
+    let zoomSentry = 1.03;
+    if (sentryCard) {
+      sentryCard.addEventListener("pointerenter", () => { hoverSentry = true; });
+      sentryCard.addEventListener("pointerleave", () => { hoverSentry = false; });
+    }
+
     function resizeAll() {
       resizeBg();
       fitCanvas(tobeyCanvas);
       fitCanvas(cycCanvas);
+      if (sentryCanvas) fitCanvas(sentryCanvas);
     }
     resizeAll();
     window.addEventListener("resize", resizeAll);
@@ -255,6 +273,74 @@
       cycCtx.restore();
     }
 
+    function renderSentryPreview(dt) {
+      if (!sentryCanvas || !sentryCtx || !sentryVfx) return;
+      sentryVfx.update(dt, t);
+      zoomSentry += ((hoverSentry ? 1.10 : 1.03) - zoomSentry) * Math.min(1, dt * 5);
+
+      // Dramatic alternating cycle between Blazing Golden Sentry Hold & The Void Ambush Threat!
+      const cycle = (t * 0.16) % 1;
+      const voidThreat = hoverSentry ? 0.58 + 0.24 * Math.sin(t * 4.5) : (cycle > 0.66 ? Math.sin(((cycle - 0.66) / 0.34) * Math.PI) * 0.62 : 0);
+      const solar = 1 - voidThreat * 0.75;
+      const earthDescend = 0.44 + Math.sin(t * 1.1) * 0.05 + voidThreat * 0.14;
+
+      if (voidThreat > 0.25 && Math.random() < 0.24) {
+        sentryVfx.spawnVoidSmoke(W * 0.57, 295, 1);
+      }
+
+      sentryCtx.save();
+      sentryCtx.setTransform(1, 0, 0, 1, 0, 0);
+      sentryCtx.clearRect(0, 0, sentryCanvas.width, sentryCanvas.height);
+      applyCoverTransform(sentryCtx, sentryCanvas);
+
+      sentryCtx.save();
+      sentryCtx.translate(W * 0.5, H * 0.5);
+      sentryCtx.scale(zoomSentry, zoomSentry);
+      sentryCtx.translate(-W * 0.52, -H * 0.48);
+
+      const bg = sentryVfx.drawBackdrop(sentryCtx, t, earthDescend, solar, voidThreat * 0.72);
+      sentryVfx.drawNamorWaves(sentryCtx, 1020, 585, bg.earthEdgeY, 0.88, t);
+      sentryVfx.drawIonosphereLightning(sentryCtx, 250, 540, 380, 544, bg.earthEdgeY, 0.92, t);
+      sentryVfx.drawGiantTenRings(sentryCtx, 620, 575, bg.earthEdgeY, 0.78, 0.45 + voidThreat * 0.5, t);
+
+      window.SentryGame.drawMagnetoIon(sentryCtx, 250, 535, t, 0.95, voidThreat > 0.45);
+      window.SentryGame.drawShangChi(sentryCtx, 380, 540, t, true, 0.5);
+      window.SentryGame.drawNamor(sentryCtx, 1020, 546, t, 0.9);
+
+      const senX = W * 0.57;
+      const senY = 290 + Math.sin(t * 2.2) * 8 + voidThreat * 35;
+      window.SentryGame.drawSentry(sentryCtx, senX, senY, t, {
+        alpha: 1,
+        scale: 1.28,
+        pose: hoverSentry ? "solar" : "hold",
+        solarPower: solar,
+        voidLevel: voidThreat,
+      });
+
+      sentryVfx.drawParticlesAndEmbers(sentryCtx);
+
+      // Sunlit Sanctum Parallel PiP below top-left badge showing Prof. X & Doom's Assassin!
+      sentryVfx.drawXavierSanctumPiP(
+        sentryCtx,
+        { x: 26, y: 126, w: 288, h: 168 },
+        {
+          alpha: 0.96,
+          assassinProgress: 0.25 + 0.52 * (0.5 + 0.5 * Math.sin(t * 1.4)),
+          xavierDead: false,
+          shieldFlash: 0,
+          interactive: hoverSentry,
+          sentryX: senX,
+          sentryY: senY - 36,
+          linkBroken: voidThreat > 0.55,
+        },
+        t
+      );
+
+      sentryCtx.restore();
+      sentryVfx.drawPostProcess(sentryCtx, voidThreat * 0.55, 0, 0);
+      sentryCtx.restore();
+    }
+
     function renderBg(dt) {
       bgCtx.clearRect(0, 0, bgW, bgH);
 
@@ -300,6 +386,7 @@
       renderBg(dt);
       renderTobeyPreview(dt);
       renderCyclopsPreview(dt);
+      renderSentryPreview(dt);
 
       requestAnimationFrame(frame);
     }

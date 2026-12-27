@@ -11,20 +11,25 @@
   <canvas id="hub-bg" aria-hidden="true"></canvas>
 
   <div class="hub-shell">
+    <!-- Top Language Utility Strip -->
+    <div class="hub-topbar">
+      <div class="hub-lang-bar" aria-label="Language switcher"></div>
+    </div>
+
     <!-- Hero Header -->
     <header class="hero-header">
       <div class="hero-eyebrow">
         <span class="pulse-led"></span>
-        MULTIVERSE SAGA • INTERACTIVE 2D CINEMA ARCADE
+        <span data-i18n="hub.eyebrow">MULTIVERSE SAGA • INTERACTIVE 2D CINEMA ARCADE</span>
       </div>
       <h1 class="hero-title">AVENGERS: <span>DOOMSDAY</span></h1>
-      <p class="hero-subtitle">
+      <p class="hero-subtitle" data-i18n="hub.subtitle">
         Tuyển tập những phân cảnh bi tráng nhất Đa Vũ Trụ được tái hiện dưới dạng hoạt ảnh 2D điện ảnh tương tác &amp; mini-game nhịp độ nhanh. Chọn một chương bên dưới để bắt đầu ngay.
       </p>
       <div class="hero-meta-pills">
-        <span class="meta-pill">2 Chương sẵn sàng</span>
-        <span class="meta-pill">Chế độ Điện ảnh &amp; Chơi nhanh</span>
-        <span class="meta-pill">Âm thanh Web Audio tổng hợp</span>
+        <span class="meta-pill" data-i18n="hub.meta1">3 Chương sẵn sàng</span>
+        <span class="meta-pill" data-i18n="hub.meta2">Chế độ Điện ảnh &amp; Chơi nhanh</span>
+        <span class="meta-pill" data-i18n="hub.meta3">5 Ngôn ngữ • Web Audio</span>
       </div>
     </header>
 
@@ -32,27 +37,27 @@
     <main class="chapters-grid" aria-label="Danh sách chương">
       <!-- CHAPTER I: TOBEY MAGUIRE -->
       <article class="chapter-card card-tobey" id="card-tobey">
-        <a href="./tobey/index.html" class="card-link-wrap" aria-label="Vào Chương I: Tobey - The Last Dance">
+        <a href="./tobey/index.html" class="card-link-wrap" aria-label="Chapter I: Tobey - The Last Dance">
           <div class="poster-stage">
             <canvas id="preview-tobey" class="poster-canvas"></canvas>
             <div class="poster-vignette"></div>
-            <div class="chapter-badge badge-tobey">CHƯƠNG I • EARTH-96283</div>
-            <div class="status-live"><span class="live-dot"></span> LIVE PREVIEW</div>
+            <div class="chapter-badge badge-tobey" data-i18n="hub.ch1.badge">CHƯƠNG I • EARTH-96283</div>
+            <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
           </div>
 
           <div class="card-body">
             <h2 class="card-title">TOBEY: <span>THE LAST DANCE</span></h2>
-            <p class="card-quote">“Spidey, đứng dậy đi, cả thế giới đang trông cậy vào cậu”</p>
-            <p class="card-desc">
+            <p class="card-quote" data-i18n="hub.ch1.quote">“Spidey, đứng dậy đi, cả thế giới đang trông cậy vào cậu”</p>
+            <p class="card-desc" data-i18n="hub.ch1.desc">
               Người Nhện Tobey Maguire đu tơ đôi lên không trung đối đầu từ trường của Magneto để ngăn quả bom Incursion — kèm kết cục Trái Đất sụp đổ vào điểm kỳ dị chuẩn phim và kết cục What If ăn mừng phong cách Sam Raimi.
             </p>
             <div class="feature-tags">
-              <span>Góc ngắm &amp; Từ trường thật</span>
-              <span>Unmasked / Mặt nạ Raimi</span>
-              <span>What If: Double Finger-Guns</span>
+              <span data-i18n="hub.ch1.t1">Góc ngắm &amp; Từ trường thật</span>
+              <span data-i18n="hub.ch1.t2">Unmasked / Mặt nạ Raimi</span>
+              <span data-i18n="hub.ch1.t3">What If: Double Finger-Guns</span>
             </div>
             <div class="card-cta">
-              <span class="cta-text">Vào Chương I</span>
+              <span class="cta-text" data-i18n="hub.ch1.cta">Vào Chương I</span>
               <span class="cta-arrow">→</span>
             </div>
           </div>
@@ -61,65 +66,97 @@
 
       <!-- CHAPTER II: CYCLOPS -->
       <article class="chapter-card card-cyclops" id="card-cyclops">
-        <a href="./cyclops/index.html" class="card-link-wrap" aria-label="Vào Chương II: Cyclops - The Last Command">
+        <a href="./cyclops/index.html" class="card-link-wrap" aria-label="Chapter II: Cyclops - The Last Command">
           <div class="poster-stage">
             <canvas id="preview-cyclops" class="poster-canvas"></canvas>
             <div class="poster-vignette"></div>
-            <div class="chapter-badge badge-cyclops">CHƯƠNG II • X-MEN LEGACY</div>
-            <div class="status-live"><span class="live-dot"></span> LIVE PREVIEW</div>
+            <div class="chapter-badge badge-cyclops" data-i18n="hub.ch2.badge">CHƯƠNG II • X-MEN LEGACY</div>
+            <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
           </div>
 
           <div class="card-body">
             <h2 class="card-title">CYCLOPS: <span>THE LAST COMMAND</span></h2>
-            <p class="card-quote">“Không! Đưa họ đi khỏi đây! — Đó là lệnh!”</p>
-            <p class="card-desc">
+            <p class="card-quote" data-i18n="hub.ch2.quote">“Không! Đưa họ đi khỏi đây! — Đó là lệnh!”</p>
+            <p class="card-desc" data-i18n="hub.ch2.desc">
               Đội trưởng Scott Summers ở lại cản bước đội quân Sentinel giáp tím mắt xanh của Dr. Doom để X-Jet sơ tán, tháo kính Ruby-Quartz giải phóng toàn lực UNLEASHED thiêu rụi chiến trường.
             </p>
             <div class="feature-tags">
-              <span>5 Phân cảnh tua Timeline</span>
-              <span>Sentinel chuẩn Poster &amp; Dr. Doom</span>
-              <span>What If: X-Jet Giải cứu</span>
+              <span data-i18n="hub.ch2.t1">5 Phân cảnh tua Timeline</span>
+              <span data-i18n="hub.ch2.t2">Sentinel chuẩn Poster &amp; Dr. Doom</span>
+              <span data-i18n="hub.ch2.t3">What If: X-Jet Giải cứu</span>
             </div>
             <div class="card-cta cta-cyclops">
-              <span class="cta-text">Vào Chương II</span>
+              <span class="cta-text" data-i18n="hub.ch2.cta">Vào Chương II</span>
               <span class="cta-arrow">→</span>
             </div>
           </div>
         </a>
       </article>
 
-      <!-- CHAPTER III: EXPANSION SLOT -->
-      <article class="chapter-card card-upcoming" aria-label="Chương III sắp ra mắt">
+      <!-- CHAPTER III: SENTRY — THE VOID FALL -->
+      <article class="chapter-card card-sentry" id="card-sentry">
+        <a href="./sentry/index.html" class="card-link-wrap" aria-label="Chapter III: Sentry - The Void Fall">
+          <div class="poster-stage">
+            <canvas id="preview-sentry" class="poster-canvas"></canvas>
+            <div class="poster-vignette"></div>
+            <div class="chapter-badge badge-sentry" data-i18n="hub.ch3.badge">CHƯƠNG III • TWIN-EARTH INCURSION</div>
+            <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
+          </div>
+
+          <div class="card-body">
+            <h2 class="card-title">SENTRY: <span>THE VOID FALL</span></h2>
+            <p class="card-quote" data-i18n="hub.ch3.quote">“Là Bob!” | “Giáo sư!” | “Chuyện gì xảy ra?”</p>
+            <p class="card-desc" data-i18n="hub.ch3.desc">
+              Magneto tích điện tầng điện ly khuếch đại Thập Nhẫn của Shang-Chi cùng sóng biển Namor; Sentry xuất hiện chặn giữa 2 Trái Đất trong khi thuộc hạ Doom tập kích Giáo sư X — dẫn tới The Void nuốt chửng hoặc What If đẩy lùi Trái Đất!
+            </p>
+            <div class="feature-tags">
+              <span data-i18n="hub.ch3.t1">Thập Nhẫn × Từ trường × Namor</span>
+              <span data-i18n="hub.ch3.t2">PiP Bảo vệ Giáo sư X song song</span>
+              <span data-i18n="hub.ch3.t3">The Void Fall / Solar Eruption</span>
+            </div>
+            <div class="card-cta cta-sentry">
+              <span class="cta-text" data-i18n="hub.ch3.cta">Vào Chương III</span>
+              <span class="cta-arrow">→</span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+      <!-- CHAPTER IV: EXPANSION SLOT -->
+      <article class="chapter-card card-upcoming" aria-label="Chapter IV Coming Soon">
         <div class="upcoming-inner">
           <div class="rift-emblem">
             <div class="rift-ring ring-1"></div>
             <div class="rift-ring ring-2"></div>
-            <span class="rift-num">III</span>
+            <span class="rift-num">IV</span>
           </div>
-          <div class="upcoming-tag">MULTIVERSE RIFT DETECTED</div>
-          <h2 class="upcoming-title">CHƯƠNG TIẾP THEO</h2>
-          <p class="upcoming-desc">
-            Kiến trúc đa chương đã sẵn sàng để mở rộng thêm các phân cảnh biểu tượng tiếp theo của <em>Avengers: Doomsday</em> ngay trên cùng đường dẫn GitHub Pages này.
+          <div class="upcoming-tag" data-i18n="hub.ch4.tag">MULTIVERSE RIFT DETECTED</div>
+          <h2 class="upcoming-title" data-i18n="hub.ch4.title">CHƯƠNG IV • SẮP RA MẮT</h2>
+          <p class="upcoming-desc" data-i18n="hub.ch4.desc">
+            Hệ thống đa ngôn ngữ &amp; đa chương đã sẵn sàng để mở rộng thêm các phân cảnh tiếp theo của Avengers: Doomsday.
           </p>
-          <div class="upcoming-pill">SẮP RA MẮT</div>
+          <div class="upcoming-pill" data-i18n="hub.ch4.pill">SẮP RA MẮT</div>
         </div>
       </article>
     </main>
 
     <!-- Footer -->
     <footer class="hub-footer">
-      <span>Bật âm thanh trình duyệt để nghe trọn hiệu ứng Web Audio tổng hợp • Tương thích Desktop &amp; Mobile</span>
+      <span data-i18n="hub.footer">Hỗ trợ 5 ngôn ngữ (VI / EN / 中文 / 日本語 / 한국어) • Âm thanh Web Audio tổng hợp • Desktop &amp; Mobile</span>
       <a href="https://github.com/DZB1509/Tobey_The_Last_Dance" target="_blank" rel="noopener noreferrer">
         GitHub • DZB1509/Tobey_The_Last_Dance
       </a>
     </footer>
   </div>
 
-  <!-- Reuse the actual 2D Game Renderers to drive real-time 60fps Cinema Poster Previews! -->
+  <!-- Shared 5-Language System + Real 2D Game Renderers for 60fps Live Previews -->
+  <script defer src="./shared/i18n.js"></script>
   <script defer src="./tobey/src/vfx.js"></script>
   <script defer src="./tobey/src/characters.js"></script>
   <script defer src="./cyclops/src/vfx.js"></script>
   <script defer src="./cyclops/src/characters.js"></script>
+  <script defer src="./sentry/src/vfx.js"></script>
+  <script defer src="./sentry/src/characters.js"></script>
   <script defer src="./hub.js"></script>
 </body>
 </html>

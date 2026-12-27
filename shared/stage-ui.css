@@ -1,0 +1,291 @@
+/* ==========================================================================
+   AVENGERS: DOOMSDAY — Shared Stage Fullscreen & Interactive Mode Switcher UI
+   Works seamlessly across Chapter I (Tobey), Chapter II (Cyclops), Chapter III
+   (Sentry), and every future chapter on both Desktop & Mobile (iOS + Android).
+   ========================================================================== */
+
+/* ---------- 1. Bottom-Right Stage Fullscreen Button ---------- */
+.stage-fs-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 24;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(226, 232, 240, 0.34);
+  background: rgba(8, 11, 22, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.18s ease,
+              background-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+.stage-fs-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.stage-fs-btn:hover {
+  transform: scale(1.08);
+  background: rgba(18, 25, 44, 0.94);
+  border-color: rgba(250, 204, 21, 0.82);
+  color: #fef08a;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 18px rgba(250, 204, 21, 0.3);
+}
+
+.stage-fs-btn:active {
+  transform: scale(0.95);
+}
+
+.stage-fs-btn .fs-label-tip {
+  position: absolute;
+  right: calc(100% + 9px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(8, 10, 20, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.stage-fs-btn:hover .fs-label-tip,
+.stage-fs-btn:focus-visible .fs-label-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Keep audio unlock pill clear of bottom-right fullscreen button */
+.audio-unlock-pill {
+  right: 60px !important;
+}
+
+/* Native Fullscreen & iOS Safari Pseudo-Fullscreen Mode */
+.stage-frame:fullscreen,
+.stage-frame:-webkit-full-screen,
+.stage-frame.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+  background: #020308 !important;
+  touch-action: manipulation !important;
+}
+
+body.stage-pseudo-fs-lock {
+  overflow: hidden !important;
+}
+
+/* ---------- 2. Eye-Catching Glowing Mode Switcher Enhancement ---------- */
+.mode-switcher {
+  position: relative !important;
+  overflow: visible !important;
+  padding: 4px !important;
+  border: 1px solid rgba(250, 204, 21, 0.36) !important;
+  background: linear-gradient(135deg, rgba(16, 20, 38, 0.94), rgba(20, 12, 32, 0.94)) !important;
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.14),
+    0 0 24px rgba(250, 204, 21, 0.16),
+    0 8px 26px rgba(0, 0, 0, 0.5) !important;
+  animation: modeSwitcherPulse 3.6s ease-in-out infinite;
+}
+
+.mode-switcher .mode-btn {
+  position: relative;
+  overflow: hidden;
+  color: #cbd5e1;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.18s ease,
+              background 0.22s ease,
+              box-shadow 0.22s ease;
+}
+
+.mode-switcher .mode-btn:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mode-switcher .mode-btn.active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 0 0 1px rgba(254, 240, 138, 0.68),
+    0 0 20px rgba(250, 204, 21, 0.28) !important;
+}
+
+/* Animated diagonal glass shimmer gliding across the active mode pill */
+.mode-switcher .mode-btn.active::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -70%;
+  width: 48%;
+  height: 180%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: modeBtnSheen 4.4s ease-in-out infinite;
+}
+
+.mode-switcher .mode-btn.active .dot {
+  animation: modeDotBeat 1.5s ease-in-out infinite;
+}
+
+/* Subtle sparkle ring on the inactive mode button to invite discovery! */
+.mode-switcher .mode-btn:not(.active) .dot {
+  background: rgba(148, 163, 184, 0.78);
+  box-shadow: 0 0 6px rgba(148, 163, 184, 0.45);
+}
+
+/* ---------- 3. Animated Mode Description Pop-up (PC Hover + Mobile Touch) ---------- */
+.mode-tooltip-pop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 12000;
+  width: min(296px, calc(100vw - 24px));
+  padding: 11px 14px 12px;
+  border-radius: 13px;
+  background: rgba(9, 12, 24, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(250, 204, 21, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-7px) scale(0.95);
+  transform-origin: top center;
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.mode-tooltip-pop.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mode-tooltip-pop[data-mode="cinematic"] {
+  border-color: rgba(56, 189, 248, 0.62);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(56, 189, 248, 0.22);
+}
+
+.mode-tooltip-pop[data-mode="play"] {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 26px rgba(245, 158, 11, 0.26);
+}
+
+.mode-tooltip-arrow {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  background: rgba(9, 12, 24, 0.98);
+  border-top: 1px solid rgba(250, 204, 21, 0.48);
+  border-left: 1px solid rgba(250, 204, 21, 0.48);
+  transform: rotate(45deg);
+}
+
+.mode-tooltip-pop[data-mode="cinematic"] .mode-tooltip-arrow {
+  border-top-color: rgba(56, 189, 248, 0.62);
+  border-left-color: rgba(56, 189, 248, 0.62);
+}
+
+.mode-tooltip-pop[data-mode="play"] .mode-tooltip-arrow {
+  border-top-color: rgba(250, 204, 21, 0.72);
+  border-left-color: rgba(250, 204, 21, 0.72);
+}
+
+.mode-tooltip-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+  color: #fef08a;
+}
+
+.mode-tooltip-pop[data-mode="cinematic"] .mode-tooltip-title {
+  color: #7dd3fc;
+}
+
+.mode-tooltip-desc {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+@keyframes modeSwitcherPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.14), 0 0 18px rgba(250, 204, 21, 0.14), 0 8px 24px rgba(0, 0, 0, 0.48);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.34), 0 0 28px rgba(250, 204, 21, 0.28), 0 8px 26px rgba(0, 0, 0, 0.52);
+  }
+}
+
+@keyframes modeBtnSheen {
+  0%, 62% { left: -75%; opacity: 0; }
+  66% { opacity: 1; }
+  88% { left: 135%; opacity: 1; }
+  100% { left: 135%; opacity: 0; }
+}
+
+@keyframes modeDotBeat {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: 0.75; }
+}
+
+@media (max-width: 640px), (max-height: 540px) and (orientation: landscape) {
+  .stage-fs-btn {
+    right: 9px;
+    bottom: 9px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .stage-fs-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .stage-fs-btn .fs-label-tip {
+    display: none;
+  }
+  .audio-unlock-pill {
+    right: 50px !important;
+  }
+}

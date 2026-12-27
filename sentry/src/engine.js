@@ -270,7 +270,7 @@ window.SentryGame = window.SentryGame || {};
           } else if (e.code === "Space") {
             this.togglePause();
           }
-        } else if ((e.key === "e" || e.key === "E" || e.key === "f" || e.key === "F") && this.mode === "play") {
+        } else if ((e.key === "e" || e.key === "E") && this.mode === "play") {
           unlock();
           this._triggerXavierDefense();
         } else if (e.key === "r" || e.key === "R") {

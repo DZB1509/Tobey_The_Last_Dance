@@ -530,8 +530,36 @@ html, body {
 @media (max-width: 760px) {
   .chapters-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
   .hub-shell {
-    padding: 18px 14px 24px;
+    padding: 14px 12px 24px;
+    gap: 18px;
+  }
+  .hero-subtitle {
+    font-size: 13.5px;
+  }
+  .card-body {
+    padding: 14px 15px 16px;
+  }
+  .card-title {
+    font-size: 19px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hub-shell {
+    padding: 12px 14px 20px;
+    gap: 16px;
+  }
+  .chapters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .hero-header {
+    gap: 8px;
+  }
+  .hero-title {
+    font-size: 28px;
   }
 }

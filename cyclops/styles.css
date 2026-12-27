@@ -197,7 +197,7 @@ html, body {
     0 0 0 1px rgba(34, 197, 94, 0.1),
     inset 0 0 42px rgba(0, 0, 0, 0.65);
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 #game-canvas {
@@ -527,6 +527,8 @@ html, body {
   background: radial-gradient(circle at center, rgba(16, 6, 12, 0.68) 0%, rgba(4, 2, 6, 0.88) 100%);
   backdrop-filter: blur(4px);
   z-index: 18;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: fadeInOutcome 0.6s ease-out;
 }
 
@@ -778,7 +780,64 @@ input[type="range"]::-webkit-slider-thumb {
   .optic-meter { width: 178px; }
   .shortcut-hint { display: none; }
 }
-@media (max-width: 560px) {
-  .app-shell { padding: 10px; }
+@media (max-width: 640px) {
+  .app-shell { padding: 8px 8px 24px; gap: 8px; }
+  .top-bar { gap: 8px; }
+  .brand-title { font-size: 16px; }
+  .mode-btn { padding: 6px 10px; font-size: 11.5px; }
+  .icon-pill, .lang-select { font-size: 11.5px; padding: 5px 9px; }
+  .stage-frame { aspect-ratio: 16 / 10; min-height: 248px; border-radius: 12px; }
+  .hud-top-left { top: 8px; left: 8px; gap: 5px; }
+  .hud-top-right { top: 8px; right: 8px; gap: 6px; }
+  .phase-pill { padding: 4px 9px; font-size: 10.5px; }
   .telemetry-strip, .meter-sub { display: none; }
+  .optic-meter { width: 146px; padding: 5px 8px; }
+  .meter-title { font-size: 8.5px; }
+  .meter-value { font-size: 11px; }
+  .circle-btn { width: 32px; height: 32px; }
+  .subtitle-overlay { bottom: 10px; width: 94%; }
+  .subtitle-text { padding: 5px 11px; font-size: 12px; }
+  .outcome-card { padding: 14px 12px; justify-content: flex-start; }
+  .outcome-title { font-size: 18px; margin-bottom: 6px; }
+  .outcome-desc { font-size: 12px; margin-bottom: 10px; }
+  .outcome-stats { gap: 6px; margin-bottom: 12px; }
+  .stat-chip { min-width: 90px; padding: 5px 9px; }
+  .primary-btn, .secondary-btn { padding: 8px 13px; font-size: 12px; }
+  .sequence-box { min-width: 0; width: 100%; }
+  .control-deck { padding: 11px 10px; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .app-shell { padding: 6px 12px 24px; gap: 8px; }
+  .top-bar { gap: 6px; }
+  .brand-badge { display: none; }
+  .brand-title { font-size: 14.5px; }
+  .mode-btn { padding: 5px 10px; font-size: 11px; }
+  .icon-pill, .lang-select { padding: 4px 8px; font-size: 11px; }
+  .icon-btn { width: 29px; height: 29px; }
+  .stage-frame {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    height: calc(100dvh - 58px);
+    max-height: calc(100dvh - 58px);
+    width: min(100%, calc((100dvh - 58px) * 16 / 9));
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+  .hud-top-left { top: 8px; left: 8px; gap: 4px; }
+  .hud-top-right { top: 8px; right: 8px; gap: 6px; }
+  .phase-pill { padding: 4px 9px; font-size: 10.5px; }
+  .telemetry-strip, .meter-sub { display: none; }
+  .optic-meter { width: 152px; padding: 5px 8px; }
+  .circle-btn { width: 32px; height: 32px; }
+  .action-banner { top: 44px; padding: 5px 10px; }
+  .action-banner-inner { font-size: 11px; }
+  .subtitle-overlay { bottom: 8px; }
+  .subtitle-text { padding: 5px 12px; font-size: 12px; }
+  .outcome-card { padding: 10px 14px; justify-content: flex-start; }
+  .outcome-title { font-size: 18px; margin-bottom: 4px; }
+  .outcome-desc { font-size: 12px; margin-bottom: 8px; }
+  .outcome-stats { margin-bottom: 10px; gap: 6px; }
+  .stat-chip { padding: 4px 9px; min-width: 88px; }
+  .primary-btn, .secondary-btn { padding: 7px 13px; font-size: 12px; }
 }

@@ -298,17 +298,17 @@
       sentryCtx.scale(zoomSentry, zoomSentry);
       sentryCtx.translate(-W * 0.52, -H * 0.48);
 
-      const bg = sentryVfx.drawBackdrop(sentryCtx, t, earthDescend, solar, voidThreat * 0.72);
-      sentryVfx.drawNamorWaves(sentryCtx, 1020, 585, bg.earthEdgeY, 0.88, t);
-      sentryVfx.drawIonosphereLightning(sentryCtx, 250, 540, 380, 544, bg.earthEdgeY, 0.92, t);
-      sentryVfx.drawGiantTenRings(sentryCtx, 620, 575, bg.earthEdgeY, 0.78, 0.45 + voidThreat * 0.5, t);
+      const bg = sentryVfx.drawBackdrop(sentryCtx, t, earthDescend, solar, voidThreat * 0.72, 0.9);
+      sentryVfx.drawGiantTenRings(sentryCtx, 640, 582, bg.earthEdgeY, 0.92, 0.4 + voidThreat * 0.5, t, { x: 325, y: 540 });
+      sentryVfx.drawNamorWaves(sentryCtx, 640, 582, bg.earthEdgeY, 0.9, t);
+      sentryVfx.drawIonosphereLightning(sentryCtx, 185, 534, 325, 540, bg.earthEdgeY, 0.92, t);
 
-      window.SentryGame.drawMagnetoIon(sentryCtx, 250, 535, t, 0.95, voidThreat > 0.45);
-      window.SentryGame.drawShangChi(sentryCtx, 380, 540, t, true, 0.5);
-      window.SentryGame.drawNamor(sentryCtx, 1020, 546, t, 0.9);
+      window.SentryGame.drawMagnetoIon(sentryCtx, 185, 534, t, 0.95, voidThreat > 0.45);
+      window.SentryGame.drawShangChi(sentryCtx, 325, 540, t, "channel", 0.55);
+      window.SentryGame.drawNamor(sentryCtx, 640, 544, t, 0.95, 1.08);
 
-      const senX = W * 0.57;
-      const senY = 290 + Math.sin(t * 2.2) * 8 + voidThreat * 35;
+      const senX = 640;
+      const senY = 278 + Math.sin(t * 2.2) * 8 + voidThreat * 35;
       window.SentryGame.drawSentry(sentryCtx, senX, senY, t, {
         alpha: 1,
         scale: 1.28,
@@ -319,10 +319,10 @@
 
       sentryVfx.drawParticlesAndEmbers(sentryCtx);
 
-      // Sunlit Sanctum Parallel PiP below top-left badge showing Prof. X & Doom's Assassin!
+      // Sunlit Sanctum Parallel PiP below top-left badge showing Gambit + Yelena defending Prof. X!
       sentryVfx.drawXavierSanctumPiP(
         sentryCtx,
-        { x: 26, y: 126, w: 288, h: 168 },
+        { x: 22, y: 122, w: 328, h: 186 },
         {
           alpha: 0.96,
           assassinProgress: 0.25 + 0.52 * (0.5 + 0.5 * Math.sin(t * 1.4)),

@@ -96,7 +96,7 @@ html, body {
   border-radius: 18px; overflow: hidden; background: #040308;
   border: 1px solid rgba(250, 204, 21, 0.28);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 0 40px rgba(0, 0, 0, 0.65);
-  user-select: none; touch-action: none;
+  user-select: none; touch-action: pan-y;
 }
 #game-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 
@@ -206,6 +206,7 @@ html, body {
   text-align: center; padding: 24px;
   background: radial-gradient(circle at center, rgba(16, 6, 14, 0.68) 0%, rgba(3, 2, 6, 0.88) 100%);
   backdrop-filter: blur(4px); z-index: 18;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 .outcome-card.saved { background: radial-gradient(circle at center, rgba(24, 18, 8, 0.56) 0%, rgba(4, 8, 18, 0.82) 100%); }
 .outcome-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: #f87171; margin-bottom: 8px; }
@@ -269,4 +270,67 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17p
 @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 @keyframes meterSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 @media (max-width: 860px) { .sliders-grid { grid-template-columns: 1fr; } .power-meter { width: 180px; } .shortcut-hint { display: none; } }
-@media (max-width: 560px) { .telemetry-strip, .meter-sub { display: none; } }
+@media (max-width: 640px) {
+  .app-shell { padding: 8px 8px 24px; gap: 8px; }
+  .top-bar { gap: 8px; }
+  .brand-title { font-size: 16px; }
+  .mode-btn { padding: 6px 10px; font-size: 11.5px; }
+  .icon-pill, .lang-select { font-size: 11.5px; padding: 5px 9px; }
+  .stage-frame { aspect-ratio: 16 / 10; min-height: 248px; border-radius: 12px; }
+  .hud-top-left { top: 8px; left: 8px; gap: 5px; }
+  .hud-top-right { top: 8px; right: 8px; gap: 6px; }
+  .phase-pill { padding: 4px 9px; font-size: 10.5px; }
+  .telemetry-strip, .meter-sub { display: none; }
+  .power-meter { width: 146px; padding: 5px 8px; }
+  .meter-title { font-size: 8.5px; }
+  .meter-value { font-size: 11px; }
+  .circle-btn { width: 32px; height: 32px; }
+  .action-banner { top: 46px; padding: 6px 10px; min-width: 0; width: 92%; }
+  .action-banner-inner { font-size: 11px; gap: 6px; flex-wrap: wrap; }
+  .defend-xavier-btn { left: 10px; bottom: 56px; padding: 7px 11px; font-size: 11px; }
+  .subtitle-overlay { bottom: 10px; width: 94%; }
+  .subtitle-text { padding: 5px 11px; font-size: 12px; }
+  .outcome-card { padding: 14px 12px; justify-content: flex-start; }
+  .outcome-title { font-size: 18px; margin-bottom: 6px; }
+  .outcome-desc { font-size: 12px; margin-bottom: 10px; }
+  .outcome-stats { gap: 6px; margin-bottom: 12px; }
+  .stat-chip { min-width: 90px; padding: 5px 9px; }
+  .primary-btn, .secondary-btn { padding: 8px 13px; font-size: 12px; }
+  .control-deck { padding: 11px 10px; }
+  .branch-btn, .act-pill { padding: 7px 10px; font-size: 11.5px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .app-shell { padding: 6px 12px 24px; gap: 8px; }
+  .top-bar { gap: 6px; }
+  .brand-badge { display: none; }
+  .brand-title { font-size: 14.5px; }
+  .mode-btn { padding: 5px 10px; font-size: 11px; }
+  .icon-pill, .lang-select { padding: 4px 8px; font-size: 11px; }
+  .icon-btn { width: 29px; height: 29px; }
+  .stage-frame {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    height: calc(100dvh - 58px);
+    max-height: calc(100dvh - 58px);
+    width: min(100%, calc((100dvh - 58px) * 16 / 9));
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+  .hud-top-left { top: 8px; left: 8px; gap: 4px; }
+  .hud-top-right { top: 8px; right: 8px; gap: 6px; }
+  .phase-pill { padding: 4px 9px; font-size: 10.5px; }
+  .telemetry-strip, .meter-sub { display: none; }
+  .power-meter { width: 152px; padding: 5px 8px; }
+  .circle-btn { width: 32px; height: 32px; }
+  .action-banner { top: 44px; padding: 5px 10px; }
+  .action-banner-inner { font-size: 11px; }
+  .defend-xavier-btn { left: 10px; bottom: 44px; padding: 6px 10px; font-size: 10.5px; }
+  .subtitle-overlay { bottom: 8px; }
+  .subtitle-text { padding: 5px 12px; font-size: 12px; }
+  .outcome-card { padding: 10px 14px; justify-content: flex-start; }
+  .outcome-title { font-size: 18px; margin-bottom: 4px; }
+  .outcome-desc { font-size: 12px; margin-bottom: 8px; }
+  .outcome-stats { margin-bottom: 10px; gap: 6px; }
+  .stat-chip { padding: 4px 9px; min-width: 88px; }
+  .primary-btn, .secondary-btn { padding: 7px 13px; font-size: 12px; }
+}

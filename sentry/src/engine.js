@@ -31,7 +31,10 @@ window.SentryGame = window.SentryGame || {};
     finale: 88.5,
   };
 
-  const PIP_BOX = { x: 24, y: 126, w: 300, h: 176 };
+  const PIP_BOX = { x: 22, y: 122, w: 336, h: 192 };
+  const MAG_X = 185, MAG_Y = 534;
+  const SHANG_X = 325, SHANG_Y = 540;
+  const NAMOR_X = 640, NAMOR_Y = 544; // DEAD-CENTER inside the roaring ocean vortex!
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -61,18 +64,20 @@ window.SentryGame = window.SentryGame || {};
       this.cam = { x: W * 0.5, y: H * 0.5, zoom: 1, targetX: W * 0.5, targetY: H * 0.5, targetZoom: 1, trauma: 0 };
       this.earthDescend = 0.28;
       this.ionIntensity = 0;
+      this.auroraLevel = 0.25;
       this.ringsExpand = 0;
       this.ringsStrain = 0;
       this.namorPower = 0;
-      this.shangSlam = false;
+      this.shangPose = "idle"; // "idle" | "throw" | "channel"
       this.magShocked = false;
 
-      this.sentry = { alpha: 0, x: W * 0.58, y: 310, scale: 1.24, pose: "hold", solarPower: 1, voidLevel: 0 };
-      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: W * 0.58, sentryY: 310, linkBroken: false };
+      this.sentry = { alpha: 0, x: NAMOR_X, y: 292, scale: 1.26, pose: "hold", solarPower: 1, voidLevel: 0 };
+      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
 
       this.voidVeil = 0;
       this.solarFlash = 0;
       this.letterbox = 0.32;
+      this.orbitalRevealP = 0;
       this.orbitalCanonP = 0;
       this.orbitalWhatIfP = 0;
 
@@ -199,6 +204,7 @@ window.SentryGame = window.SentryGame || {};
 
       this.dom.sliderTimeline.addEventListener("pointerdown", () => { this.scrubbing = true; });
       window.addEventListener("pointerup", () => { this.scrubbing = false; this.play.holdingSpace = false; });
+      window.addEventListener("pointercancel", () => { this.scrubbing = false; this.play.holdingSpace = false; });
       this.dom.sliderTimeline.addEventListener("input", (e) => {
         unlock();
         if (this.mode !== "cinematic") this.setMode("cinematic");
@@ -336,16 +342,18 @@ window.SentryGame = window.SentryGame || {};
       this.cam = { x: W * 0.5, y: H * 0.5, zoom: 1, targetX: W * 0.5, targetY: H * 0.5, targetZoom: 1, trauma: 0 };
       this.earthDescend = 0.25;
       this.ionIntensity = 0;
+      this.auroraLevel = 0.25;
       this.ringsExpand = 0;
       this.ringsStrain = 0;
       this.namorPower = 0;
-      this.shangSlam = false;
+      this.shangPose = "idle";
       this.magShocked = false;
-      this.sentry = { alpha: 0, x: W * 0.58, y: 310, scale: 1.24, pose: "hold", solarPower: 1, voidLevel: 0 };
-      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: W * 0.58, sentryY: 310, linkBroken: false };
+      this.sentry = { alpha: 0, x: NAMOR_X, y: 292, scale: 1.26, pose: "hold", solarPower: 1, voidLevel: 0 };
+      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
       this.voidVeil = 0;
       this.solarFlash = 0;
       this.letterbox = 0.3;
+      this.orbitalRevealP = 0;
       this.orbitalCanonP = 0;
       this.orbitalWhatIfP = 0;
 
@@ -423,7 +431,8 @@ window.SentryGame = window.SentryGame || {};
         this.play.assassinWave++;
         this.cam.trauma = 0.28;
         this.audio.playTelepathicBlast();
-        this.vfx.spawnSparks(PIP_BOX.x + PIP_BOX.w * 0.55, PIP_BOX.y + PIP_BOX.h * 0.65, 18, "#fde047", 80, 240, 0.45);
+        this.vfx.spawnSparks(PIP_BOX.x + PIP_BOX.w * 0.45, PIP_BOX.y + PIP_BOX.h * 0.65, 14, "#e879f9", 90, 260, 0.48);
+        this.vfx.spawnSparks(PIP_BOX.x + PIP_BOX.w * 0.52, PIP_BOX.y + PIP_BOX.h * 0.65, 14, "#38bdf8", 90, 260, 0.48);
         if (this.play.assassinWave > 3) {
           // Protected Professor X across all 3 waves -> Unlock SOLAR ERUPTION QTE!
           this.play.stage = "solar_qte";
@@ -484,6 +493,7 @@ window.SentryGame = window.SentryGame || {};
 
       this.voidVeil = 0;
       this.solarFlash = 0;
+      this.orbitalRevealP = 0;
       this.orbitalCanonP = 0;
       this.orbitalWhatIfP = 0;
       this.magShocked = false;
@@ -499,95 +509,112 @@ window.SentryGame = window.SentryGame || {};
 
       this.dom.actPills.forEach((b) => b.classList.toggle("active", b.dataset.act === act));
 
-      // ---- ACT 1 (0-18%): IONOSPHERE CHARGE ----
+      // ---- ACT 1 (0-18%): IONOSPHERE REROUTING DIALOGUE & SKY LAUNCH ----
       if (act === "ionosphere") {
         const p = clamp(t / 18, 0, 1);
         this.earthDescend = lerp(0.18, 0.42, p);
         this.ionIntensity = clamp(p * 1.4, 0, 1);
-        this.ringsExpand = 0;
-        this.namorPower = clamp(p * 0.65, 0, 0.55);
-        this.shangSlam = p > 0.78;
+        this.auroraLevel = lerp(0.2, 1.0, p);
+        this.ringsExpand = p > 0.78 ? clamp((p - 0.78) / 0.22, 0, 0.38) : 0;
+        this.namorPower = clamp((p - 0.35) * 0.7, 0, 0.42);
+        this.shangPose = p > 0.76 ? "throw" : "idle";
         this.sentry.alpha = 0;
         this.pip.alpha = 0;
         this.cam.targetX = W * 0.5; this.cam.targetY = H * 0.5; this.cam.targetZoom = 1.0;
 
         this.audio.updateAmbient(scrub ? 0 : 0.45, "ion", !scrub);
         this._setPhaseUI(this._tr("sen.act1", "1. Tầng điện ly"), "violet");
-        if (p < 0.34) this._showSub("SHANG-CHI", this._tr("sen.q.sc1", "“Trông ông chẳng làm gì cả!”"), true);
-        else if (p < 0.75) this._showSub("MAGNETO", this._tr("sen.q.mag1", "“Ta đang tích điện tầng điện ly—để khuếch đại sức mạnh Thập Nhẫn của cậu!”"), true);
-        else this._showSub("MAGNETO", this._tr("sen.q.mag2", "“ĐẶT THẬP NHẪN XUỐNG ĐẤT NGAY!”"), true);
+        if (p < 0.32) this._showSub("SHANG-CHI", this._tr("sen.q.sc1", "“Này, tôi không muốn thô lỗ, nhưng trông chẳng giống ông đang làm gì cả.”"), true);
+        else if (p < 0.74) this._showSub("MAGNETO", this._tr("sen.q.mag1", "“Tôi đang điều hướng lại tầng điện ly—để chiếm đoạt các dòng điện xoáy và tăng cường sức mạnh cho vòng của cậu.”"), true);
+        else this._showSub("MAGNETO", this._tr("sen.q.mag2", "“Bây giờ! Tung trang sức của cậu lên không ngay!”"), true);
 
-        this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "STANDBY", 35 + Math.round(p * 25), "IONOSPHERE CHARGE", "CHARGING", "");
+        this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "STANDBY", 35 + Math.round(p * 25), "IONOSPHERE EDDY CURRENTS", "REROUTING", "");
       }
 
-      // ---- ACT 2 (18-36%): TRINITY HOLD (Magneto + Shang-Chi Giant Rings + Namor Waves) ----
+      // ---- ACT 2 (18-36%): VERTICAL INTERLOCKING TEN RINGS + NAMOR CENTRAL MAELSTROM ----
       else if (act === "trinity") {
         const p = clamp((t - 18) / 18, 0, 1);
         if (!scrub && !this.flags.rings) {
           this.flags.rings = true;
           this.cam.trauma = 0.55;
-          this.vfx.spawnShockwave(W * 0.55, 560, 420, "rgba(251,191,36,0.9)", 8, 0.6);
+          this.vfx.spawnShockwave(NAMOR_X, 460, 440, "rgba(251,191,36,0.9)", 8, 0.6);
           this.audio.playTenRingsSlam();
         }
-        // Stalls briefly then strains as Colliding Earth pushes closer!
-        this.earthDescend = p < 0.48 ? lerp(0.42, 0.45, p / 0.48) : lerp(0.45, 0.62, (p - 0.48) / 0.52);
+        this.earthDescend = p < 0.5 ? lerp(0.42, 0.44, p / 0.5) : lerp(0.44, 0.64, (p - 0.5) / 0.5);
         this.ionIntensity = 1.0;
-        this.ringsExpand = clamp(p * 3.5, 0, 1);
-        this.ringsStrain = clamp((p - 0.35) / 0.65, 0, 1);
-        this.namorPower = 0.95;
-        this.shangSlam = true;
+        this.auroraLevel = 1.0;
+        this.ringsExpand = lerp(0.36, 1.0, clamp(p * 2.2, 0, 1));
+        this.ringsStrain = clamp((p - 0.4) / 0.6, 0, 1);
+        this.namorPower = lerp(0.42, 1.0, clamp(p * 1.9, 0, 1));
+        this.shangPose = "channel";
         this.sentry.alpha = 0;
         this.pip.alpha = 0;
         this.cam.trauma = Math.max(this.cam.trauma, 0.14 * this.ringsStrain);
 
         this.audio.updateAmbient(scrub ? 0 : 0.72, "ion", !scrub);
         this._setPhaseUI(this._tr("sen.act2", "2. Bộ ba hợp lực"), "gold");
-        this._showSub("MAGNETO × SHANG-CHI × NAMOR", this._tr("sen.q.trinity", "Thập Nhẫn hóa khổng lồ hòa cùng tầng điện ly và sóng biển Namor—nhưng chưa đủ sức!"), true);
-        this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "INCOMING", 68, "TRINITY BARRIER", "STRAINING", "");
+        this._showSub("SHANG-CHI × MAGNETO × NAMOR", this._tr("sen.q.trinity", "“Có hiệu quả!”"), true);
+        this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "INCOMING", 68, "VERTICAL RINGS + VORTEX", "STRAINING", "");
       }
 
-      // ---- ACT 3 (36-56%): SENTRY RISES ("Là Bob!") + PROFESSOR X LINK ----
+      // ---- ACT 3 (36-56%): WIDE ORBITAL SENTRY REVEAL (Image 7!) -> SKY HOLD + PROF. X PiP ----
       else if (act === "sentry") {
         const p = clamp((t - 36) / 20, 0, 1);
         if (!scrub && !this.flags.sentry) {
           this.flags.sentry = true;
-          this.cam.trauma = 0.62;
-          this.vfx.spawnShockwave(W * 0.56, 320, 460, "rgba(254,240,138,0.95)", 10, 0.65);
+          this.cam.trauma = 0.68;
+          this.vfx.spawnShockwave(NAMOR_X, 320, 480, "rgba(254,240,138,0.95)", 10, 0.65);
           this.audio.playSentryArrival();
         }
-        this.earthDescend = lerp(0.62, 0.44, easeOutCubic(p));
-        this.ionIntensity = 0.65;
-        this.ringsExpand = lerp(1.0, 0.55, p);
-        this.namorPower = 0.72;
-        this.solarFlash = p < 0.12 ? (1 - p / 0.12) * 0.72 : 0;
+        // First half (p < 0.52): Wide Orbital Shot showing Earth-616 & Earth-828 almost touching + Sentry Golden Aura bursting between them (Image 7!)
+        if (p < 0.52) {
+          this.orbitalRevealP = clamp(p / 0.52, 0, 1);
+          this.solarFlash = p < 0.08 ? (1 - p / 0.08) * 0.75 : p > 0.46 ? ((p - 0.46) / 0.06) * 0.55 : 0;
+          this.pip.alpha = 0;
+          this.audio.updateAmbient(scrub ? 0 : 0.88, "solar", !scrub);
+          this._setPhaseUI(this._tr("sen.act3", "3. Sentry xuất hiện"), "solar");
+          this._showSub("EARTH-616 × EARTH-828 • SENTRY RISES", this._tr("sen.q.bob", "“LÀ BOB!”"), true);
+          this._updateHUD(Math.round(lerp(18, 56, this.orbitalRevealP)), "100%", "SOLAR AURA", 94, "ORBITAL INTERCEPT", "HOLDING!", "solar");
+        } else {
+          // Second half (p >= 0.52): Cut back to Earth's sky — Sentry holding Earth-828 aloft + Prof. X + Gambit & Yelena PiP!
+          const sp = clamp((p - 0.52) / 0.48, 0, 1);
+          this.orbitalRevealP = 0;
+          this.earthDescend = lerp(0.50, 0.40, easeOutCubic(sp));
+          this.ionIntensity = 0.7;
+          this.auroraLevel = 0.8;
+          this.ringsExpand = 0.74;
+          this.namorPower = 0.86;
+          this.shangPose = "channel";
+          this.solarFlash = sp < 0.14 ? (1 - sp / 0.14) * 0.5 : 0;
 
-        this.sentry = { alpha: clamp(p * 4, 0, 1), x: W * 0.56, y: lerp(540, 295, easeOutCubic(clamp(p * 2.2, 0, 1))), scale: 1.25, pose: "hold", solarPower: 1.0, voidLevel: 0 };
-        this.pip = { alpha: clamp((p - 0.22) / 0.2, 0, 1), assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: false };
+          this.sentry = { alpha: 1, x: NAMOR_X, y: 278, scale: 1.28, pose: "hold", solarPower: 1.0, voidLevel: 0 };
+          this.pip = { alpha: clamp(sp * 3, 0, 1), assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: false };
 
-        this.audio.updateAmbient(scrub ? 0 : 0.85, "solar", !scrub);
-        this._setPhaseUI(this._tr("sen.act3", "3. Sentry xuất hiện"), "solar");
-        if (p < 0.34) this._showSub("SHANG-CHI (THOR & CAP vs DR. DOOM)", this._tr("sen.q.bob", "“LÀ BOB!”"), true);
-        else if (p < 0.72) this._showSub("PROFESSOR X • TELEPATHY", this._tr("sen.q.xavier", "“Thành công rồi, Robert. Chúng ta đã mở khóa tiềm năng chân chính của cậu...”"), true);
-        else this._showSub("SENTRY • ROBERT REYNOLDS", this._tr("sen.q.sentry_more", "“Như thể... tôi có thể làm được hơn thế nữa.”"), true);
-
-        this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "GOLDEN SUN", 92, "SOLAR HOLD • XAVIER LINK", "HOLDING!", "solar");
+          this.audio.updateAmbient(scrub ? 0 : 0.85, "solar", !scrub);
+          this._setPhaseUI(this._tr("sen.act3", "3. Sentry xuất hiện"), "solar");
+          if (sp < 0.55) this._showSub("PROFESSOR X • TELEPATHY", this._tr("sen.q.xavier", "“Thành công rồi, Robert...”"), true);
+          else this._showSub("SENTRY • ROBERT REYNOLDS", this._tr("sen.q.sentry_more", "“Như thể... tôi có thể làm được hơn thế nữa.”"), true);
+          this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "GOLDEN SUN", 95, "SOLAR HOLD • XAVIER LINK", "HOLDING!", "solar");
+        }
       }
 
-      // ---- ACT 4 (56-74%): DOOM ASSASSIN AMBUSHES PROFESSOR X! ----
+      // ---- ACT 4 (56-74%): DOOM ASSASSIN AMBUSHES PROF. X (GAMBIT & YELENA DEFEND!) ----
       else if (act === "ambush") {
         const p = clamp((t - 56) / 18, 0, 1);
         const isCanon = this.branch === "canon";
-        this.earthDescend = 0.44 + (isCanon && p > 0.75 ? (p - 0.75) * 0.45 : 0);
-        this.ionIntensity = 0.45;
-        this.ringsExpand = 0.48;
-        this.namorPower = 0.65;
+        this.earthDescend = 0.40 + (isCanon && p > 0.75 ? (p - 0.75) * 0.48 : 0);
+        this.ionIntensity = 0.5;
+        this.auroraLevel = 0.6;
+        this.ringsExpand = 0.68;
+        this.namorPower = 0.78;
+        this.shangPose = "channel";
 
         const assassinReach = isCanon ? clamp(p / 0.78, 0, 1) : (p < 0.65 ? clamp(p / 0.65, 0, 0.76) : lerp(0.76, 0.05, (p - 0.65) / 0.35));
         const xavierKilled = isCanon && p >= 0.78;
         const repelled = !isCanon && p >= 0.65;
 
-        this.sentry = { alpha: 1, x: W * 0.56, y: 295, scale: 1.25, pose: "hold", solarPower: xavierKilled ? 0.3 : 1.0, voidLevel: xavierKilled ? clamp((p - 0.78) / 0.22, 0, 0.5) : 0 };
-        this.pip = { alpha: 1, assassinProgress: assassinReach, xavierDead: xavierKilled, shieldFlash: repelled && p < 0.8 ? (1 - (p - 0.65) / 0.15) : 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: xavierKilled };
+        this.sentry = { alpha: 1, x: NAMOR_X, y: 278, scale: 1.28, pose: "hold", solarPower: xavierKilled ? 0.3 : 1.0, voidLevel: xavierKilled ? clamp((p - 0.78) / 0.22, 0, 0.5) : 0 };
+        this.pip = { alpha: 1, assassinProgress: assassinReach, xavierDead: xavierKilled, shieldFlash: repelled && p < 0.82 ? (1 - (p - 0.65) / 0.17) : 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: xavierKilled };
 
         if (xavierKilled && !scrub && !this.flags.void) {
           this.flags.void = true;
@@ -603,25 +630,26 @@ window.SentryGame = window.SentryGame || {};
         this.audio.updateAmbient(scrub ? 0 : 0.75, xavierKilled ? "void" : "solar", !scrub);
         this._setPhaseUI(this._tr("sen.act4", "4. Tập kích Giáo sư X"), xavierKilled ? "void" : "gold");
         if (xavierKilled) this._showSub("SENTRY • ROBERT REYNOLDS", this._tr("sen.q.prof", "“GIÁO SƯ!!”"), true);
-        else if (repelled) this._showSub("WHAT IF • MANSION DEFENSE", this._tr("sen.q.solar_win", "Giáo sư X được bảo vệ an toàn!"), true);
-        else this._showSub("SANCTUM AMBUSH • DOOM ASSASSIN", this._tr("sen.q.ambush", "Thuộc hạ đeo mặt nạ của Dr. Doom đột nhập phòng Giáo sư X!"), true);
+        else if (repelled) this._showSub("GAMBIT & YELENA • WHAT IF DEFENSE", this._tr("sen.q.solar_win", "Giáo sư X được bảo vệ an toàn!"), true);
+        else this._showSub("GAMBIT & YELENA vs DOOM ASSASSIN", this._tr("sen.q.ambush", "Gambit & Yelena Belova xả thân chiến đấu bảo vệ Giáo sư X!"), true);
 
-        this._updateHUD(Math.round((1 - this.earthDescend) * 100), xavierKilled ? "0% LOST" : "100%", xavierKilled ? "VOID RISING" : "FULL POWER", xavierKilled ? 18 : 96, xavierKilled ? "LINK SHATTERED" : "XAVIER ANCHORED", xavierKilled ? "THE VOID!" : "DEFENDED", xavierKilled ? "void" : "solar");
+        this._updateHUD(Math.round((1 - this.earthDescend) * 100), xavierKilled ? "0% LOST" : "100%", xavierKilled ? "VOID RISING" : "FULL POWER", xavierKilled ? 18 : 96, xavierKilled ? "LINK SHATTERED" : "GAMBIT+YELENA HOLD", xavierKilled ? "THE VOID!" : "DEFENDED", xavierKilled ? "void" : "solar");
       }
 
       // ---- ACT 5 (74-88%): CANON THE VOID FALL vs WHAT-IF SOLAR ERUPTION ----
       else if (act === "climax") {
         const p = clamp((t - 74) / 14, 0, 1);
+        this.shangPose = "channel";
         if (this.branch === "canon") {
-          // THE VOID consumes Sentry -> loses power & plummets -> Magneto: "What happened?"
           this.earthDescend = lerp(0.55, 0.94, p);
           this.ionIntensity = 0.2;
-          this.ringsExpand = lerp(0.45, 0.1, p);
-          this.namorPower = lerp(0.55, 0.15, p);
+          this.auroraLevel = 0.2;
+          this.ringsExpand = lerp(0.62, 0.14, p);
+          this.namorPower = lerp(0.68, 0.18, p);
           this.magShocked = true;
           this.voidVeil = clamp(p * 1.15, 0, 0.92);
 
-          this.sentry = { alpha: 1, x: W * 0.56, y: lerp(295, 650, Math.pow(p, 1.5)), scale: 1.22, pose: "void_fall", solarPower: 0, voidLevel: clamp(0.5 + p * 0.5, 0.5, 1) };
+          this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(278, 650, Math.pow(p, 1.5)), scale: 1.24, pose: "void_fall", solarPower: 0, voidLevel: clamp(0.5 + p * 0.5, 0.5, 1) };
           this.pip = { alpha: clamp(1 - p * 2.2, 0, 1), assassinProgress: 1, xavierDead: true, shieldFlash: 0, interactive: false, sentryX: 0, sentryY: 0, linkBroken: true };
           if (!scrub && Math.random() < 0.45) this.vfx.spawnVoidSmoke(this.sentry.x, this.sentry.y, 2);
           this.cam.trauma = Math.max(this.cam.trauma, 0.35 * p);
@@ -631,19 +659,19 @@ window.SentryGame = window.SentryGame || {};
           this._showSub("MAGNETO", this._tr("sen.q.what_happened", "“Chuyện gì xảy ra?”"), true);
           this._updateHUD(Math.round((1 - this.earthDescend) * 100), "LOST", "THE VOID", 0, "VOID CORRUPTION", "FALLING!", "void");
         } else {
-          // WHAT IF: Sentry Solar Eruption pushing Colliding Earth BACK!
           if (!scrub && !this.flags.solar) { this.flags.solar = true; this.audio.playSolarEruption(); }
-          this.earthDescend = lerp(0.44, 0.08, easeOutCubic(p));
+          this.earthDescend = lerp(0.42, 0.08, easeOutCubic(p));
           this.ionIntensity = 0.85;
-          this.ringsExpand = 0.72;
-          this.namorPower = 0.85;
+          this.auroraLevel = 0.9;
+          this.ringsExpand = 0.86;
+          this.namorPower = 0.92;
           this.solarFlash = p < 0.2 ? (1 - p / 0.2) * 0.6 : 0;
-          this.sentry = { alpha: 1, x: W * 0.56, y: lerp(295, 195, easeOutCubic(p)), scale: 1.32, pose: "solar", solarPower: 1.0, voidLevel: 0 };
+          this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(278, 190, easeOutCubic(p)), scale: 1.34, pose: "solar", solarPower: 1.0, voidLevel: 0 };
           this.pip = { alpha: 0.9, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 30, linkBroken: false };
 
           this.audio.updateAmbient(scrub ? 0 : 1.0, "solar", !scrub);
           this._setPhaseUI(this._tr("sen.act5.solar", "5. SENTRY SOLAR ERUPTION!"), "solar");
-          this._showSub("SENTRY • FULL POTENTIAL UNLOCKED", this._tr("sen.q.solar_win", "Sentry bùng nổ đẩy văng Trái Đất song song!"), true);
+          this._showSub("SENTRY • FULL POTENTIAL UNLOCKED", this._tr("sen.q.solar_win", "Sentry bùng nổ đẩy văng Earth-828!"), true);
           this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "SOLAR GOD", 100, "MILLION EXPLODING SUNS", "ERUPTING!", "solar");
         }
       }
@@ -682,6 +710,7 @@ window.SentryGame = window.SentryGame || {};
       ps.stageTime += dt;
       this.solarFlash = Math.max(0, this.solarFlash - rawDt * 1.8);
       this.pip.shieldFlash = Math.max(0, this.pip.shieldFlash - rawDt * 2.4);
+      this.orbitalRevealP = 0;
       this.orbitalCanonP = 0;
       this.orbitalWhatIfP = 0;
       this.voidVeil = 0;
@@ -691,35 +720,36 @@ window.SentryGame = window.SentryGame || {};
         ps.ringPhase = (ps.ringPhase + dt * 0.92) % 1;
         this.earthDescend = lerp(0.32, 0.56, clamp(ps.stageTime / 14, 0, 1));
         this.ionIntensity = 0.65 + ps.syncHits * 0.12;
-        this.ringsExpand = ps.syncHits / 3;
+        this.auroraLevel = 0.6 + ps.syncHits * 0.14;
+        this.ringsExpand = ps.syncHits === 0 ? 0.25 : clamp(0.38 + (ps.syncHits / 3) * 0.62, 0, 1);
         this.namorPower = 0.45 + ps.syncHits * 0.18;
-        this.shangSlam = ps.syncHits > 0;
+        this.shangPose = ps.syncHits === 0 ? "throw" : "channel";
         this.sentry.alpha = 0;
         this.pip.alpha = 0;
         this.dom.actionTimerFill.style.width = `${(ps.syncHits / 3) * 100}%`;
         this.audio.updateAmbient(0.55, "ion", true);
         this._updateHUD(Math.round((1 - this.earthDescend) * 100), "100%", "WAITING", 30 + ps.syncHits * 20, `TRINITY SYNC ${ps.syncHits}/3`, "SYNC!", "");
       } else if (ps.stage === "dual_front") {
-        // Stage 2: DUAL-FRONT MULTITASKING! Hold SPACE to push Earth with Sentry + Click/E to defend Prof. X!
+        // Stage 2: DUAL-FRONT MULTITASKING! Hold SPACE to push Earth with Sentry + Click/E for Gambit & Yelena defense!
         const pushForce = ps.holdingSpace ? 22 : -15;
         ps.separation = clamp(ps.separation + pushForce * dt, 5, 100);
         this.earthDescend = lerp(0.75, 0.22, ps.separation / 100);
-        this.ionIntensity = 0.5;
-        this.ringsExpand = 0.5;
-        this.namorPower = 0.65;
+        this.ionIntensity = 0.62;
+        this.auroraLevel = 0.8;
+        this.ringsExpand = 0.78;
+        this.namorPower = 0.86;
+        this.shangPose = "channel";
 
-        this.sentry = { alpha: 1, x: W * 0.58, y: lerp(385, 225, ps.separation / 100), scale: 1.25, pose: ps.holdingSpace ? "solar" : "hold", solarPower: ps.holdingSpace ? 1 : 0.72, voidLevel: 0 };
+        this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(375, 222, ps.separation / 100), scale: 1.28, pose: ps.holdingSpace ? "solar" : "hold", solarPower: ps.holdingSpace ? 1 : 0.72, voidLevel: 0 };
 
-        // Doom's Masked Assassin relentlessly closes in on Professor X!
         const waveSpeed = 0.24 + ps.assassinWave * 0.055;
         ps.assassinProg = clamp(ps.assassinProg + waveSpeed * dt, 0, 1);
         this.pip = { alpha: 1, assassinProgress: ps.assassinProg, xavierDead: false, shieldFlash: this.pip.shieldFlash, interactive: true, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: false };
 
         this.dom.actionTimerFill.style.width = `${((ps.assassinWave - 1) / 3) * 100}%`;
         this.audio.updateAmbient(0.8, "solar", true);
-        this._updateHUD(Math.round(ps.separation), `WAVE ${ps.assassinWave}/3`, "SOLAR HOLD", Math.round(ps.separation), "DUAL-FRONT DEFENSE", ps.assassinProg > 0.6 ? "DEFEND X!" : "HOLDING", "solar");
+        this._updateHUD(Math.round(ps.separation), `WAVE ${ps.assassinWave}/3`, "SOLAR HOLD", Math.round(ps.separation), "GAMBIT+YELENA & SENTRY", ps.assassinProg > 0.55 ? "DEFEND X!" : "HOLDING", "solar");
 
-        // Assassin reaches Professor X -> FATAL CANON VOID FALL!
         if (ps.assassinProg >= 0.99 || ps.separation <= 6) {
           ps.stage = "void_fall";
           ps.stageTime = 0;
@@ -731,10 +761,10 @@ window.SentryGame = window.SentryGame || {};
           this._refreshPlayStrings();
         }
       } else if (ps.stage === "solar_qte") {
-        // Stage 3A (Good Ending Path): Mash SPACE / Click to push Alternate Earth back!
         ps.solarPush = clamp(ps.solarPush - 0.14 * rawDt, 0.05, 1);
         this.earthDescend = lerp(0.45, 0.05, ps.solarPush);
-        this.sentry = { alpha: 1, x: W * 0.58, y: lerp(300, 180, ps.solarPush), scale: 1.34, pose: "solar", solarPower: 1, voidLevel: 0 };
+        this.shangPose = "channel";
+        this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(290, 178, ps.solarPush), scale: 1.35, pose: "solar", solarPower: 1, voidLevel: 0 };
         this.pip = { alpha: 0.85, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 30, linkBroken: false };
         this.dom.actionTimerFill.style.width = `${ps.solarPush * 100}%`;
         this._updateHUD(Math.round(ps.solarPush * 100), "SAFE!", "SOLAR GOD", 100, "SOLAR ERUPTION QTE", "PUSH!", "solar");
@@ -751,7 +781,7 @@ window.SentryGame = window.SentryGame || {};
         this.earthDescend = lerp(0.55, 0.95, p);
         this.voidVeil = clamp(p * 1.1, 0, 0.92);
         this.magShocked = true;
-        this.sentry = { alpha: 1, x: W * 0.58, y: lerp(290, 660, Math.pow(p, 1.5)), scale: 1.2, pose: "void_fall", solarPower: 0, voidLevel: 1 };
+        this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(285, 660, Math.pow(p, 1.5)), scale: 1.24, pose: "void_fall", solarPower: 0, voidLevel: 1 };
         this.pip = { alpha: clamp(1 - p * 2, 0, 1), assassinProgress: 1, xavierDead: true, shieldFlash: 0, interactive: false, sentryX: 0, sentryY: 0, linkBroken: true };
         if (Math.random() < 0.45) this.vfx.spawnVoidSmoke(this.sentry.x, this.sentry.y, 2);
         if (p >= 1) {
@@ -796,35 +826,37 @@ window.SentryGame = window.SentryGame || {};
         this.vfx.drawTwinEarthCollision(ctx, this.orbitalCanonP, this.time);
       } else if (this.orbitalWhatIfP > 0.01) {
         this.vfx.drawSolarEruptionOrbital(ctx, this.orbitalWhatIfP, this.time);
+      } else if (this.orbitalRevealP > 0.01) {
+        this.vfx.drawOrbitalSentryReveal(ctx, this.orbitalRevealP, this.time);
       } else {
-        const bg = this.vfx.drawBackdrop(ctx, this.time, this.earthDescend, this.sentry.alpha * this.sentry.solarPower * (1 - this.sentry.voidLevel), this.voidVeil);
+        const bg = this.vfx.drawBackdrop(ctx, this.time, this.earthDescend, this.sentry.alpha * this.sentry.solarPower * (1 - this.sentry.voidLevel), this.voidVeil, this.auroraLevel);
 
-        // 1. Namor's Towering Ocean Tidal Pillars
-        this.vfx.drawNamorWaves(ctx, 1020, 585, bg.earthEdgeY, this.namorPower, this.time);
+        // 1. Towering Vertical Interlocking Ten Rings Cathedral Arches (centered on x=640!)
+        this.vfx.drawGiantTenRings(ctx, NAMOR_X, 582, bg.earthEdgeY, this.ringsExpand, this.ringsStrain, this.time, { x: SHANG_X, y: SHANG_Y });
 
-        // 2. Magneto Ionosphere Lightning Cascades
-        this.vfx.drawIonosphereLightning(ctx, 250, 540, 380, 544, bg.earthEdgeY, this.ionIntensity, this.time);
+        // 2. Namor's Colossal CENTRAL Ocean Maelstrom / Waterspout roaring up dead-center!
+        this.vfx.drawNamorWaves(ctx, NAMOR_X, 582, bg.earthEdgeY, this.namorPower, this.time);
 
-        // 3. Shang-Chi Colossal Amplified Ten Rings
-        this.vfx.drawGiantTenRings(ctx, 620, 575, bg.earthEdgeY, this.ringsExpand, this.ringsStrain, this.time);
+        // 3. Magneto Ionosphere Eddy Current Lightning
+        this.vfx.drawIonosphereLightning(ctx, MAG_X, MAG_Y, SHANG_X, SHANG_Y, bg.earthEdgeY, this.ionIntensity, this.time);
 
-        // 4. Heroes on Ground: Magneto, Shang-Chi, Namor
-        ns.drawMagnetoIon(ctx, 250, 535, this.time, this.ionIntensity, this.magShocked);
-        ns.drawShangChi(ctx, 380, 540, this.time, this.shangSlam, this.ringsExpand > 0.1 ? 0.4 : 1);
-        ns.drawNamor(ctx, 1020, 546, this.time, this.namorPower);
+        // 4. Heroes: Magneto & Shang-Chi on left cliff, NAMOR DEAD-CENTER in ocean vortex!
+        ns.drawMagnetoIon(ctx, MAG_X, MAG_Y, this.time, this.ionIntensity, this.magShocked);
+        ns.drawShangChi(ctx, SHANG_X, SHANG_Y, this.time, this.shangPose, this.ringsExpand > 0.35 ? 0.55 : 1);
+        ns.drawNamor(ctx, NAMOR_X, NAMOR_Y, this.time, this.namorPower, 1.08);
 
-        // 5. Sentry / The Void between the two colliding Earths!
+        // 5. Sentry / The Void blazing dead-center between the two worlds!
         ns.drawSentry(ctx, this.sentry.x, this.sentry.y, this.time, this.sentry);
 
         // 6. Action Mode Stage 1 Synergy Rhythm Ring
         if (this.mode === "play" && this.play.stage === "synergy") {
-          this.vfx.drawSynergyRing(ctx, W * 0.54, 430, this.play.ringPhase, this.play.syncHits, this.time);
+          this.vfx.drawSynergyRing(ctx, NAMOR_X, 420, this.play.ringPhase, this.play.syncHits, this.time);
         }
 
         // 7. Particles, Void Smoke & Shockwaves
         this.vfx.drawParticlesAndEmbers(ctx);
 
-        // 8. Sunlit Sanctum Parallel PiP (Professor X & Doom's Masked Assassin!)
+        // 8. Sunlit Sanctum Parallel PiP (Gambit + Yelena defending Professor X!)
         this.vfx.drawXavierSanctumPiP(ctx, PIP_BOX, this.pip, this.time);
       }
 

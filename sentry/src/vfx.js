@@ -518,7 +518,9 @@ window.SentryGame = window.SentryGame || {};
     }
 
     // =========================================================================
-    // LAYER 5: PROFESSOR X SUNLIT SANCTUM PiP — GAMBIT + YELENA vs DOOM ASSASSIN!
+    // LAYER 5: PROFESSOR X SUNLIT SANCTUM PiP — TENSE WRESTLING DUEL!
+    //   GAMBIT (Image 5) + YELENA BELOVA (Image 4) vs LATVERIAN MASKED SORCERESS
+    //   (Image 1) guarding PROFESSOR X (Image 2) in his sunlit Venetian study!
     // =========================================================================
     drawXavierSanctumPiP(ctx, box, state, time) {
       if (state.alpha <= 0.02) return;
@@ -528,8 +530,8 @@ window.SentryGame = window.SentryGame || {};
       if (!state.xavierDead && !state.linkBroken) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = state.alpha * 0.76;
-        const sx = x + w * 0.78, sy = y + h * 0.44;
+        ctx.globalAlpha = state.alpha * 0.78;
+        const sx = x + w * 0.84, sy = y + h * 0.42;
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 3.2;
         ctx.setLineDash([10, 6]);
@@ -545,10 +547,16 @@ window.SentryGame = window.SentryGame || {};
       ctx.save();
       ctx.globalAlpha = state.alpha;
 
+      // Micro combat shake inside PiP when weapons clash or combo bursts!
+      const jolt = (state.clashJolt || 0) + (state.clashLock ? 0.25 : 0);
+      const jx = jolt > 0 ? Math.sin(time * 75) * 3.5 * jolt : 0;
+      const jy = jolt > 0 ? Math.cos(time * 68) * 2.5 * jolt : 0;
+      ctx.translate(jx, jy);
+
       const danger = state.assassinProgress > 0.32 && !state.xavierDead;
       ctx.fillStyle = "#160d09";
-      ctx.strokeStyle = state.xavierDead ? "#ef4444" : danger ? "#f97316" : "#facc15";
-      ctx.lineWidth = danger ? 3.2 : 2.2;
+      ctx.strokeStyle = state.xavierDead ? "#ef4444" : state.clashLock ? "#e879f9" : danger ? "#4ade80" : "#facc15";
+      ctx.lineWidth = danger || state.clashLock ? 3.2 : 2.2;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 12);
       ctx.fill();
@@ -559,108 +567,207 @@ window.SentryGame = window.SentryGame || {};
       ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 10);
       ctx.clip();
 
-      // Warm backlit mansion study room with Venetian blinds
+      // Rich backlit mansion study interior (Mahogany walls + Sunlit Venetian blinds + Floor)
       const roomG = ctx.createLinearGradient(x, y, x + w, y + h);
-      roomG.addColorStop(0, "#140e16");
-      roomG.addColorStop(0.55, state.xavierDead ? "#2a0a0c" : "#3f2414");
-      roomG.addColorStop(1, state.xavierDead ? "#120406" : "#78350f");
+      roomG.addColorStop(0, "#140e18");
+      roomG.addColorStop(0.5, state.xavierDead ? "#2b090e" : "#3a2214");
+      roomG.addColorStop(1, state.xavierDead ? "#120406" : "#6b3410");
       ctx.fillStyle = roomG;
       ctx.fillRect(x, y, w, h);
 
-      // Sunlit Venetian blinds window behind Professor X
-      const winX = x + w * 0.62, winY = y + 22, winW = w * 0.34, winH = h * 0.64;
-      ctx.fillStyle = state.xavierDead ? "rgba(185, 28, 28, 0.34)" : "rgba(254, 240, 138, 0.42)";
+      // Sunlit tall Venetian-blinds windows behind Professor X!
+      const winX = x + w * 0.64, winY = y + 22, winW = w * 0.32, winH = h * 0.64;
+      ctx.fillStyle = state.xavierDead ? "rgba(185, 28, 28, 0.35)" : "rgba(254, 240, 138, 0.44)";
       ctx.fillRect(winX, winY, winW, winH);
-      ctx.fillStyle = "rgba(24, 14, 10, 0.68)";
+      ctx.fillStyle = "rgba(24, 14, 10, 0.66)";
       for (let by = winY; by < winY + winH; by += 8) ctx.fillRect(winX, by, winW, 3);
-
-      // PROFESSOR X in Wheelchair (Far-right of study)
-      const px = x + w * 0.80, py = y + h * 0.74;
-      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(px + 8, py + 12, 17, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(px - 9, py - 24, 22, 34);
-      ctx.save();
-      ctx.translate(px + 2, py - 34);
-      ctx.rotate(state.xavierDead ? 0.48 : 0);
-      ctx.fillStyle = state.xavierDead ? "#947468" : "#e6be9e";
-      ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Warm volumetric sunlight shafts slanting across the study floor
       if (!state.xavierDead) {
-        ctx.strokeStyle = "#e6be9e"; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.moveTo(-5, 13); ctx.lineTo(-8, 0); ctx.stroke();
-        ctx.strokeStyle = "rgba(254, 240, 138, 0.78)"; ctx.lineWidth = 1.6;
-        const rr = 13 + ((time * 28) % 22);
-        ctx.beginPath(); ctx.arc(-4, -2, rr, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.restore();
-
-      // HEROIC GUARDIANS: GAMBIT (Image 5) & YELENA BELOVA (Image 4) defending Professor X!
-      const atkPulse = clamp(state.shieldFlash || (state.assassinProgress > 0.15 && state.assassinProgress < 0.72 ? 0.45 : 0), 0, 1);
-      if (ns.drawGambit) {
-        ns.drawGambit(ctx, x + w * 0.19, y + h * 0.74, time, atkPulse, 0.74);
-      }
-      if (ns.drawYelena) {
-        ns.drawYelena(ctx, x + w * 0.36, y + h * 0.78, time, atkPulse, 0.72);
-      }
-
-      // DR. DOOM'S MASKED CRIMSON-CLOAKED ASSASSIN lunging past Gambit & Yelena toward Prof. X!
-      if (state.assassinProgress > 0.04) {
-        const ap = clamp(state.assassinProgress, 0, 1);
-        const mx = lerp(x + w * 0.40, px - 22, ap);
-        const my = py - 8;
-        // Crimson hood & flowing cloak
-        ctx.fillStyle = "#7f1d1d";
+        const sunG = ctx.createLinearGradient(winX, winY, x + w * 0.28, y + h);
+        sunG.addColorStop(0, "rgba(254, 240, 138, 0.22)");
+        sunG.addColorStop(1, "rgba(254, 240, 138, 0)");
+        ctx.fillStyle = sunG;
         ctx.beginPath();
-        ctx.moveTo(mx - 12, my - 34); ctx.lineTo(mx + 12, my - 34);
-        ctx.lineTo(mx + 18, my + 24); ctx.lineTo(mx - 19, my + 24);
+        ctx.moveTo(winX, winY); ctx.lineTo(winX + winW, winY + winH);
+        ctx.lineTo(x + w * 0.24, y + h); ctx.lineTo(x + w * 0.12, y + h * 0.65);
         ctx.closePath(); ctx.fill();
-        // Metallic gold-silver Doom minion mask
-        ctx.fillStyle = "#d4af37"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.ellipse(mx + 2, my - 26, 7.8, 9.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(mx - 2, my - 28, 8, 2.2);
-        // Reaching armored hand glowing with LETHAL EMERALD DOOM ENERGY!
-        const handX = lerp(mx + 12, px + 2, clamp((ap - 0.52) / 0.48, 0, 1));
-        const handY = lerp(my - 14, py - 42, clamp((ap - 0.52) / 0.48, 0, 1));
-        ctx.strokeStyle = "#334155"; ctx.lineWidth = 4.6; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(mx + 6, my - 14); ctx.lineTo(handX, handY); ctx.stroke();
-        ctx.save(); ctx.globalCompositeOperation = "lighter";
-        const eg = ctx.createRadialGradient(handX, handY, 2, handX, handY, 18);
-        eg.addColorStop(0, "#ffffff"); eg.addColorStop(0.45, "#4ade80"); eg.addColorStop(1, "rgba(34,197,94,0)");
-        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(handX, handY, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+      }
+      // Polished hardwood study floor
+      ctx.fillStyle = "rgba(18, 10, 8, 0.72)";
+      ctx.fillRect(x, y + h * 0.84, w, h * 0.16);
 
-        // Action Mode Target Reticle on Doom Assassin!
-        if (state.interactive && !state.xavierDead) {
-          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(mx + 2, my - 18, 22 + Math.sin(time * 16) * 3, 0, Math.PI * 2); ctx.stroke();
-        }
+      // 1. PROFESSOR X (Patrick Stewart in metallic X-Men wheelchair — Ref Image 2!)
+      const px = x + w * 0.84, py = y + h * 0.72;
+      if (ns.drawProfessorX) {
+        ns.drawProfessorX(ctx, px, py, time, state.xavierDead, 0.82);
       }
 
-      // Combined Gambit (Magenta Kinetic) + Yelena (Cyan Electric) Counter-Strike Flash!
-      if (state.shieldFlash > 0.02) {
+      // 2. INTENSE WRESTLING / CLASH CHOREOGRAPHY: GAMBIT + YELENA vs LATVERIAN SORCERESS!
+      const ap = clamp(state.assassinProgress || 0, 0, 1);
+      const shield = clamp(state.shieldFlash || 0, 0, 1);
+      const hurt = clamp(state.sorceressHurt || 0, 0, 1);
+      const knocked = clamp(state.heroesKnocked || (ap > 0.76 ? (ap - 0.76) / 0.24 : 0), 0, 1);
+
+      // Dynamic physical jostling positions — Sorceress pushes right while Gambit & Yelena wrestle her back!
+      const wrestleOsc = ap > 0.08 && knocked < 0.5 ? Math.sin(time * 16) * 7 : 0;
+      const sorcX = lerp(x + w * 0.18, px - 42, ap) - hurt * 24 + wrestleOsc * 0.65;
+      const sorcY = y + h * 0.68;
+
+      // Gambit & Yelena dynamically press right up against the Sorceress during weapon-locks!
+      const inMelee = ap > 0.06 && knocked < 0.65;
+      const gBaseX = inMelee ? clamp(sorcX + 46, x + w * 0.34, px - 74) : x + w * 0.26;
+      const yBaseX = inMelee ? clamp(sorcX + 26, x + w * 0.24, px - 92) : x + w * 0.42;
+      const atkDrive = clamp(shield * 1.1 + (inMelee ? 0.45 + 0.35 * Math.sin(time * 14) : 0), 0, 1);
+
+      // Draw Latverian Masked Sorceress (Ref Image 1 — Gold Pleated Robes + Chrome Mask + Emerald Magic!)
+      if (ap > 0.03 && ns.drawLatverianSorceress) {
+        ns.drawLatverianSorceress(ctx, sorcX, sorcY, time, {
+          scale: 0.84,
+          lunge: ap > 0.6 ? 1 : 0.4,
+          clash: inMelee ? 1 : 0.25,
+          casting: 0.75 + ap * 0.4,
+          hurt: hurt > 0.15,
+        });
+      }
+
+      // Draw Gambit (flanking with glowing Magenta Bo Staff & flying kinetic cards!)
+      if (ns.drawGambit) {
+        ctx.save();
+        // Flip Gambit to face left toward the intruding Sorceress when she is to his left!
+        const faceLeft = ap > 0.04 && sorcX < gBaseX;
+        if (faceLeft) {
+          ctx.translate(gBaseX, y + h * 0.71);
+          ctx.scale(-1, 1);
+          ns.drawGambit(ctx, 0, 0, time, atkDrive, 0.76, knocked);
+        } else {
+          ns.drawGambit(ctx, gBaseX, y + h * 0.71, time, atkDrive, 0.76, knocked);
+        }
+        ctx.restore();
+      }
+
+      // Draw Yelena Belova (low agile vault slashing Dual Electric Cyan Batons!)
+      if (ns.drawYelena) {
+        ctx.save();
+        const faceLeft = ap > 0.04 && sorcX < yBaseX;
+        if (faceLeft) {
+          ctx.translate(yBaseX, y + h * 0.74);
+          ctx.scale(-1, 1);
+          ns.drawYelena(ctx, 0, 0, time, atkDrive, 0.72, knocked);
+        } else {
+          ns.drawYelena(ctx, yBaseX, y + h * 0.74, time, atkDrive, 0.72, knocked);
+        }
+        ctx.restore();
+      }
+
+      // 3. VISCERAL TRI-COLOR WEAPON-LOCK WRESTLING SPARKS (Magenta × Electric Cyan × Latverian Emerald!)
+      if (inMelee) {
+        const cx = lerp(sorcX, (gBaseX + yBaseX) * 0.5, 0.5);
+        const cy = y + h * 0.58 + Math.sin(time * 22) * 5;
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
+
+        // Pulsing clash starburst core right where Bo Staff + Shock Batons collide with Emerald Hex Shield!
+        const clashR = (20 + Math.sin(time * 32) * 6) * (state.clashLock ? 1.55 : 1.0);
+        const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, clashR * 1.5);
+        cg.addColorStop(0, "rgba(255,255,255,0.95)");
+        cg.addColorStop(0.32, "rgba(232, 121, 249, 0.78)");
+        cg.addColorStop(0.62, "rgba(56, 189, 248, 0.55)");
+        cg.addColorStop(0.85, "rgba(74, 222, 128, 0.42)");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cx, cy, clashR * 1.5, 0, Math.PI * 2); ctx.fill();
+
+        // Jagged tri-color melee clash lightning arcs!
+        const colors = ["#f0abfc", "#38bdf8", "#4ade80"];
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2 + time * 11;
+          const len = clashR * (0.85 + 0.45 * Math.sin(time * 28 + k * 2));
+          ctx.strokeStyle = colors[k % 3];
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a + 0.18) * len * 0.55, cy + Math.sin(a + 0.18) * len * 0.55);
+          ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. EMERALD NOVA BREACH SHOCKWAVE (When Sorceress blasts Gambit & Yelena back!)
+      if (knocked > 0.08 && knocked < 0.85) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(74, 222, 128, ${(1 - knocked) * 0.9})`;
+        ctx.lineWidth = 6 * (1 - knocked * 0.5);
+        ctx.beginPath(); ctx.arc(sorcX, sorcY - 12, 22 + knocked * 95, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. GAMBIT × YELENA SYNCHRONIZED X-SLASH COUNTER-STRIKE FLASH!
+      if (shield > 0.02) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        // Dramatic Magenta & Cyan diagonal X-slash right across the Sorceress!
+        ctx.strokeStyle = `rgba(232, 121, 249, ${shield * 0.95})`;
+        ctx.lineWidth = 7 * shield;
+        ctx.beginPath(); ctx.moveTo(sorcX - 38, sorcY - 46); ctx.lineTo(sorcX + 38, sorcY + 22); ctx.stroke();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${shield * 0.95})`;
+        ctx.lineWidth = 7 * shield;
+        ctx.beginPath(); ctx.moveTo(sorcX + 38, sorcY - 46); ctx.lineTo(sorcX - 38, sorcY + 22); ctx.stroke();
+
         const fg = ctx.createLinearGradient(x, y, x + w, y + h);
-        fg.addColorStop(0, `rgba(217, 70, 239, ${state.shieldFlash * 0.58})`);
-        fg.addColorStop(0.5, `rgba(56, 189, 248, ${state.shieldFlash * 0.58})`);
-        fg.addColorStop(1, `rgba(254, 240, 138, ${state.shieldFlash * 0.45})`);
+        fg.addColorStop(0, `rgba(217, 70, 239, ${shield * 0.36})`);
+        fg.addColorStop(0.5, `rgba(56, 189, 248, ${shield * 0.36})`);
+        fg.addColorStop(1, `rgba(254, 240, 138, ${shield * 0.22})`);
         ctx.fillStyle = fg;
         ctx.fillRect(x, y, w, h);
         ctx.restore();
       }
 
+      // Action Mode Target Reticle & Live Clash Progress Bar at bottom of PiP!
+      if (state.interactive && !state.xavierDead && ap > 0.04) {
+        ctx.strokeStyle = state.clashLock ? "#f0abfc" : "#facc15";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(sorcX, sorcY - 16, 26 + Math.sin(time * 18) * 3.5, 0, Math.PI * 2); ctx.stroke();
+
+        // Bottom Clash Tension / Guard Bar inside PiP!
+        const barX = x + 10, barY = y + h - 22, barW = w - 20, barH = 14;
+        ctx.fillStyle = "rgba(8, 5, 14, 0.88)";
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 6); ctx.fill();
+        const hits = state.clashHits || 0;
+        const needed = state.clashNeeded || 2;
+        const fillW = (barW - 4) * clamp(hits / needed, 0, 1);
+        const bg = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+        bg.addColorStop(0, "#d946ef"); bg.addColorStop(0.5, "#38bdf8"); bg.addColorStop(1, "#facc15");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.roundRect(barX + 2, barY + 2, Math.max(4, fillW), barH - 4, 4); ctx.fill();
+        ctx.font = '800 9px ui-monospace, monospace';
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          state.clashLock
+            ? `⚔ WEAPON LOCK! MASH [E] / CLICK (${hits}/${needed})`
+            : `⚡ WAVE ${state.wave || 1}/3 • BREAK SORCERESS GUARD (${hits}/${needed})`,
+          barX + barW * 0.5, barY + barH * 0.5 + 0.5
+        );
+      }
+
       // Header strip inside Sanctum PiP
-      ctx.fillStyle = "rgba(8, 5, 12, 0.82)";
+      ctx.fillStyle = "rgba(8, 5, 14, 0.84)";
       ctx.fillRect(x, y, w, 22);
       ctx.font = '800 9.5px ui-monospace, monospace';
-      ctx.fillStyle = state.xavierDead ? "#f87171" : danger ? "#fb923c" : "#fde047";
+      ctx.fillStyle = state.xavierDead ? "#f87171" : state.clashLock ? "#f0abfc" : danger ? "#4ade80" : "#fde047";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText(
         state.xavierDead
-          ? "✖ XAVIER LINK LOST"
-          : danger
-            ? "⚠ GAMBIT & YELENA • CLICK / [E]!"
-            : "● GAMBIT + YELENA • GUARDING PROF. X",
+          ? "✖ PROF. X FALLEN • LATVERIAN BREACH"
+          : state.clashLock
+            ? "⚔ GRAPPLE CLASH! GAMBIT & YELENA vs SORCERESS"
+            : danger
+              ? "⚠ LATVERIAN SORCERESS • CLICK / [E]!"
+              : "● GAMBIT & YELENA • GUARDING PROF. X",
         x + 9, y + 11
       );
 

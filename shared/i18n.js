@@ -478,11 +478,11 @@
       ko: "“마치… 더 해낼 수 있을 것 같아요.”",
     },
     "sen.q.ambush": {
-      vi: "Gambit & Yelena Belova xả thân chiến đấu ngăn sát thủ mặt nạ của Dr. Doom đột nhập phòng Giáo sư X!",
-      en: "Gambit & Yelena Belova fight side-by-side to stop Dr. Doom's masked assassin from reaching Professor X!",
-      zh: "牌皇与叶莲娜并肩浴血奋战，阻挡毁灭博士的蒙面刺客闯入X教授房间！",
-      ja: "ガンビット＆エレーナが共闘し、プロフェッサーXを狙うドゥームの仮面の刺客を迎え撃つ！",
-      ko: "갬빗과 옐레나 벨로바가 프로페서 X를 노리는 닥터 둠의 가면 암살자를 막아섭니다!",
+      vi: "Gambit & Yelena Belova vật lộn quyết liệt ngăn nữ phù thủy đeo mặt nạ đến từ Latveria áp sát Giáo sư X!",
+      en: "Gambit & Yelena Belova clash fiercely against the Latverian Masked Sorceress closing in on Professor X!",
+      zh: "牌皇与叶莲娜激烈搏斗，死死阻挡来自拉托维尼亚的蒙面女巫逼近X教授！",
+      ja: "ガンビット＆エレーナがラトベリアの仮面の魔女と激しく組み合い、プロフェッサーXを守り抜く！",
+      ko: "갬빗과 옐레나 벨로바가 프로페서 X에게 다가오는 라트베리아의 가면 마녀와 치열하게 격돌합니다!",
     },
     "sen.q.prof": {
       vi: "“GIÁO SƯ!!” — Liên kết tâm linh đứt đoạn! Bóng tối THE VOID lập tức lan khắp gương mặt Sentry!",
@@ -562,11 +562,11 @@
       ko: "SPACE 홀드 + [E] / 프로페서 X 창 클릭",
     },
     "sen.play.s2.hint": {
-      vi: "Giữ 2 Trái Đất đồng thời giúp Gambit & Yelena chặn 3 đợt sát thủ Dr. Doom!",
-      en: "Hold Earth-616 & 828 apart while triggering Gambit & Yelena to repel 3 assassin waves!",
-      zh: "顶住双地球的同时协助牌皇与叶莲娜击退 3 波毁灭博士刺客！",
-      ja: "双地球を支えつつガンビット＆エレーナと3波の刺客を撃退せよ！",
-      ko: "두 지구를 버티며 갬빗·옐레나와 함께 암살자 3웨이브를 막아내세요!",
+      vi: "Giữ SPACE nâng 2 Trái Đất đồng thời bấm liên tục [E] / Click PiP giúp Gambit & Yelena thắng màn vật lộn với Nữ phù thủy Latveria!",
+      en: "Hold SPACE to hold both Earths while mashing [E] / clicking PiP for Gambit & Yelena to overpower the Latverian Sorceress!",
+      zh: "按住 SPACE 顶住双地球，同时连按 [E] / 点击画中画助牌皇与叶莲娜在角力中击退拉托维尼亚女巫！",
+      ja: "SPACEで双地球を支えつつ [E] / PiP連打でガンビット＆エレーナとラトベリアの魔女を押し返せ！",
+      ko: "SPACE로 두 지구를 버티면서 [E] / PiP 연타로 갬빗·옐레나와 라트베리아 마녀의 격투에서 승리하세요!",
     },
     "sen.play.s3.phase": {
       vi: "Giai đoạn 3/3 • SENTRY SOLAR ERUPTION!",
@@ -611,11 +611,11 @@
       ko: "더 보이드 각성 — 지구-616 × 지구-828 충돌",
     },
     "sen.end.canon_desc": {
-      vi: "Giáo sư X bị sát hại dù Gambit & Yelena đã cố ngăn cản. Sentry bị The Void kiểm soát và rơi tự do, khiến Thập Nhẫn, Magneto và lốc xoáy Namor không thể ngăn Earth-616 và Earth-828 va chạm nổ tung.",
-      en: "Professor X fell despite Gambit & Yelena's desperate defense. Consumed by The Void, Sentry plummeted from the sky—leaving no one strong enough to stop Earth-616 and Earth-828 from colliding.",
-      zh: "尽管牌皇与叶莲娜拼死守护，X教授仍遭刺杀。哨兵被虚无吞噬坠落，616号与828号地球轰然相撞毁灭。",
-      ja: "ガンビットとエレーナの死闘も及ばずプロフェッサーXが討たれ、セントリーはザ・ヴォイドに呑まれ墜落。アース616とアース828は激突し消滅した。",
-      ko: "갬빗과 옐레나의 필사적인 방어에도 프로페서 X가 쓰러지며 센트리가 더 보이드에 잠식되어 추락했고, 결국 지구-616과 지구-828이 충돌해 폭발했습니다.",
+      vi: "Nữ phù thủy đeo mặt nạ từ Latveria phá vỡ phòng tuyến của Gambit & Yelena rồi hạ sát Giáo sư X. Sentry bị The Void kiểm soát và rơi tự do, khiến Earth-616 và Earth-828 va chạm nổ tung.",
+      en: "The Latverian Masked Sorceress broke through Gambit & Yelena's fierce struggle and struck down Professor X. Consumed by The Void, Sentry plummeted—leaving Earth-616 and Earth-828 to collide.",
+      zh: "拉托维尼亚蒙面女巫冲破牌皇与叶莲娜的殊死抵抗击杀X教授，哨兵被虚无吞噬坠落，616号与828号地球轰然相撞毁灭。",
+      ja: "ラトベリアの仮面の魔女がガンビットとエレーナの激闘を突破しプロフェッサーXを討つ。ザ・ヴォイドに呑まれたセントリーは墜落し、アース616と828が衝突した。",
+      ko: "라트베리아의 가면 마녀가 갬빗과 옐레나의 격렬한 저항을 뚫고 프로페서 X를 쓰러뜨렸고, 더 보이드에 잠식된 센트리가 추락하며 지구-616과 지구-828이 충돌했습니다.",
     },
     "sen.end.saved_title": {
       vi: "SENTRY SOLAR ERUPTION — EARTH-616 & EARTH-828 ĐƯỢC CỨU!",
@@ -625,11 +625,11 @@
       ko: "센트리 태양 폭발 — 지구-616 & 지구-828 구원!",
     },
     "sen.end.saved_desc": {
-      vi: "Gambit & Yelena bảo vệ thành công Giáo sư X trước sát thủ của Dr. Doom; cùng với Thập Nhẫn đan xen, tầng điện ly Magneto và lốc xoáy Namor, Sentry đã đẩy văng Earth-828 khỏi Earth-616!",
-      en: "With Gambit & Yelena keeping Professor X safe from Doom's assassins and Trinity Synergy locked in, Sentry unleashed 100% Solar Eruption power to push Earth-828 safely away from Earth-616!",
-      zh: "在牌皇与叶莲娜成功护住X教授、三雄完美协同的助力下，哨兵完全解放太阳之力将828号地球安全推离616号地球！",
-      ja: "ガンビットとエレーナがプロフェッサーXを守り抜き、三英雄と共鳴したセントリーが100%の太陽出力でアース828をアース616から押し戻した！",
-      ko: "갬빗과 옐레나가 프로페서 X를 지켜내고 삼인 합공에 성공해, 센트리가 100% 태양 폭발로 지구-828을 지구-616으로부터 안전하게 밀어냈습니다!",
+      vi: "Gambit & Yelena đánh bại nữ phù thủy Latveria giữ an toàn cho Giáo sư X; cùng với Thập Nhẫn đan xen, tầng điện ly Magneto và lốc xoáy Namor, Sentry đã đẩy văng Earth-828 khỏi Earth-616!",
+      en: "Gambit & Yelena overpowered the Latverian Sorceress to keep Professor X safe; paired with Trinity Synergy, Sentry unleashed 100% Solar Eruption power to push Earth-828 away from Earth-616!",
+      zh: "牌皇与叶莲娜力克拉托维尼亚女巫护住X教授，在三雄完美协同下，哨兵完全解放太阳之力将828号地球推离616号地球！",
+      ja: "ガンビットとエレーナがラトベリアの魔女を撃退しプロフェッサーXを守り抜き、セントリーが100%の太陽出力でアース828をアース616から押し戻した！",
+      ko: "갬빗과 옐레나가 라트베리아 마녀를 제압해 프로페서 X를 지켜냈고, 삼인 합공과 함께 센트리가 100% 태양 폭발로 지구-828을 지구-616으로부터 밀어냈습니다!",
     },
   };
 

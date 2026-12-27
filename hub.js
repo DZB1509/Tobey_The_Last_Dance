@@ -319,16 +319,23 @@
 
       sentryVfx.drawParticlesAndEmbers(sentryCtx);
 
-      // Sunlit Sanctum Parallel PiP below top-left badge showing Gambit + Yelena defending Prof. X!
+      // Sunlit Sanctum Parallel PiP below top-left badge showing live Gambit + Yelena vs Latverian Sorceress clash!
       sentryVfx.drawXavierSanctumPiP(
         sentryCtx,
-        { x: 22, y: 122, w: 328, h: 186 },
+        { x: 18, y: 112, w: 368, h: 204 },
         {
           alpha: 0.96,
-          assassinProgress: 0.25 + 0.52 * (0.5 + 0.5 * Math.sin(t * 1.4)),
+          assassinProgress: 0.34 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2.2)),
           xavierDead: false,
-          shieldFlash: 0,
-          interactive: hoverSentry,
+          shieldFlash: hoverSentry ? 0.55 * (0.5 + 0.5 * Math.sin(t * 8)) : 0,
+          sorceressHurt: 0,
+          clashJolt: hoverSentry ? 0.45 : 0.15,
+          clashLock: true,
+          heroesKnocked: 0,
+          wave: 2,
+          clashHits: 1,
+          clashNeeded: 3,
+          interactive: false,
           sentryX: senX,
           sentryY: senY - 36,
           linkBroken: voidThreat > 0.55,

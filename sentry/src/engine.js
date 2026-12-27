@@ -31,10 +31,11 @@ window.SentryGame = window.SentryGame || {};
     finale: 88.5,
   };
 
-  const PIP_BOX = { x: 22, y: 122, w: 336, h: 192 };
+  const PIP_BOX = { x: 18, y: 112, w: 382, h: 214 };
   const MAG_X = 185, MAG_Y = 534;
   const SHANG_X = 325, SHANG_Y = 540;
   const NAMOR_X = 640, NAMOR_Y = 544; // DEAD-CENTER inside the roaring ocean vortex!
+  const WAVE_HITS_REQUIRED = [2, 3, 2]; // Wave 1: Break Ward (2), Wave 2: Weapon-Lock Grapple (3!), Wave 3: Emerald Breach Combo (2)
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -72,7 +73,7 @@ window.SentryGame = window.SentryGame || {};
       this.magShocked = false;
 
       this.sentry = { alpha: 0, x: NAMOR_X, y: 292, scale: 1.26, pose: "hold", solarPower: 1, voidLevel: 0 };
-      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
+      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, sorceressHurt: 0, clashJolt: 0, clashLock: false, heroesKnocked: 0, wave: 1, clashHits: 0, clashNeeded: 2, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
 
       this.voidVeil = 0;
       this.solarFlash = 0;
@@ -92,6 +93,8 @@ window.SentryGame = window.SentryGame || {};
         xavierHp: 100,
         assassinWave: 0,
         assassinProg: 0,
+        clashHits: 0,
+        clashNeeded: 2,
         solarPush: 0.25,
         finalWon: false,
       };
@@ -349,7 +352,7 @@ window.SentryGame = window.SentryGame || {};
       this.shangPose = "idle";
       this.magShocked = false;
       this.sentry = { alpha: 0, x: NAMOR_X, y: 292, scale: 1.26, pose: "hold", solarPower: 1, voidLevel: 0 };
-      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
+      this.pip = { alpha: 0, assassinProgress: 0, xavierDead: false, shieldFlash: 0, sorceressHurt: 0, clashJolt: 0, clashLock: false, heroesKnocked: 0, wave: 1, clashHits: 0, clashNeeded: 2, interactive: false, sentryX: NAMOR_X, sentryY: 292, linkBroken: false };
       this.voidVeil = 0;
       this.solarFlash = 0;
       this.letterbox = 0.3;
@@ -360,7 +363,7 @@ window.SentryGame = window.SentryGame || {};
       this.play = {
         stage: "synergy", stageTime: 0, ringPhase: 0, syncHits: 0,
         holdingSpace: false, separation: 54, xavierHp: 100,
-        assassinWave: 0, assassinProg: 0, solarPush: 0.25, finalWon: false,
+        assassinWave: 0, assassinProg: 0, clashHits: 0, clashNeeded: 2, solarPush: 0.25, finalWon: false,
       };
 
       this.dom.outcomeCard.classList.add("hidden");
@@ -411,7 +414,9 @@ window.SentryGame = window.SentryGame || {};
           this.play.stage = "dual_front";
           this.play.stageTime = 0;
           this.play.assassinWave = 1;
-          this.play.assassinProg = 0.08;
+          this.play.assassinProg = 0.14;
+          this.play.clashHits = 0;
+          this.play.clashNeeded = WAVE_HITS_REQUIRED[0];
           this.audio.playSentryArrival();
           this.solarFlash = 0.65;
           this._refreshPlayStrings();
@@ -425,22 +430,34 @@ window.SentryGame = window.SentryGame || {};
 
     _triggerXavierDefense() {
       if (this.mode !== "play" || this.play.stage !== "dual_front") return;
-      if (this.play.assassinProg > 0.14) {
-        this.pip.shieldFlash = 1.0;
-        this.play.assassinProg = 0.04;
-        this.play.assassinWave++;
-        this.cam.trauma = 0.28;
+      if (this.play.assassinProg > 0.08) {
+        // Multi-hit tense wrestling strike! Each hit knocks the Latverian Sorceress back & chips her emerald guard!
+        this.play.clashHits++;
+        this.pip.shieldFlash = 0.95;
+        this.pip.sorceressHurt = 1.0;
+        this.pip.clashJolt = 1.0;
+        this.play.assassinProg = clamp(this.play.assassinProg - 0.19, 0.08, 0.96);
+        this.cam.trauma = Math.min(0.55, this.cam.trauma + 0.24);
         this.audio.playTelepathicBlast();
         this.vfx.spawnSparks(PIP_BOX.x + PIP_BOX.w * 0.45, PIP_BOX.y + PIP_BOX.h * 0.65, 14, "#e879f9", 90, 260, 0.48);
         this.vfx.spawnSparks(PIP_BOX.x + PIP_BOX.w * 0.52, PIP_BOX.y + PIP_BOX.h * 0.65, 14, "#38bdf8", 90, 260, 0.48);
-        if (this.play.assassinWave > 3) {
-          // Protected Professor X across all 3 waves -> Unlock SOLAR ERUPTION QTE!
-          this.play.stage = "solar_qte";
-          this.play.stageTime = 0;
-          this.play.solarPush = 0.28;
-          this.dom.btnDefendXavier.classList.add("hidden");
-          this.audio.playSolarEruption();
-          this._refreshPlayStrings();
+
+        if (this.play.clashHits >= this.play.clashNeeded) {
+          // Won this wrestling wave! Blast Sorceress all the way back (Wave 2 immediately lunges into grapple clash!)
+          this.play.assassinWave++;
+          this.play.assassinProg = this.play.assassinWave === 2 ? 0.34 : 0.08;
+          this.play.clashHits = 0;
+          this.play.clashNeeded = WAVE_HITS_REQUIRED[this.play.assassinWave - 1] || 2;
+          this.vfx.spawnShockwave(PIP_BOX.x + PIP_BOX.w * 0.46, PIP_BOX.y + PIP_BOX.h * 0.6, 130, "rgba(232,121,249,0.9)", 5, 0.45);
+          if (this.play.assassinWave > 3) {
+            // Defeated Latverian Masked Sorceress across all 3 waves -> Unlock SOLAR ERUPTION QTE!
+            this.play.stage = "solar_qte";
+            this.play.stageTime = 0;
+            this.play.solarPush = 0.28;
+            this.dom.btnDefendXavier.classList.add("hidden");
+            this.audio.playSolarEruption();
+            this._refreshPlayStrings();
+          }
         }
       }
     }
@@ -598,23 +615,46 @@ window.SentryGame = window.SentryGame || {};
         }
       }
 
-      // ---- ACT 4 (56-74%): DOOM ASSASSIN AMBUSHES PROF. X (GAMBIT & YELENA DEFEND!) ----
+      // ---- ACT 4 (56-74%): TENSE WRESTLING DUEL — GAMBIT & YELENA vs LATVERIAN MASKED SORCERESS! ----
       else if (act === "ambush") {
         const p = clamp((t - 56) / 18, 0, 1);
         const isCanon = this.branch === "canon";
-        this.earthDescend = 0.40 + (isCanon && p > 0.75 ? (p - 0.75) * 0.48 : 0);
+        this.earthDescend = 0.40 + (isCanon && p > 0.78 ? (p - 0.78) * 0.48 : 0);
         this.ionIntensity = 0.5;
         this.auroraLevel = 0.6;
         this.ringsExpand = 0.68;
         this.namorPower = 0.78;
         this.shangPose = "channel";
 
-        const assassinReach = isCanon ? clamp(p / 0.78, 0, 1) : (p < 0.65 ? clamp(p / 0.65, 0, 0.76) : lerp(0.76, 0.05, (p - 0.65) / 0.35));
-        const xavierKilled = isCanon && p >= 0.78;
-        const repelled = !isCanon && p >= 0.65;
+        // Authentic back-and-forth grappling curve!
+        // Both branches wrestle tensely in melee (0..0.58), then diverge:
+        // Canon: Sorceress unleashes Emerald Nova blasting Gambit & Yelena back (0.58..0.80) -> kills Prof. X!
+        // What If: Gambit & Yelena win weapon-lock with Magenta×Cyan X-Slash combo (0.58..0.92) -> throw her back!
+        let assassinReach, clashLock = false, heroesKnocked = 0, sorceressHurt = 0, shieldFlash = 0;
+        if (p < 0.58) {
+          assassinReach = 0.24 + p * 0.48 + Math.sin(p * Math.PI * 6) * 0.08;
+          clashLock = p > 0.24;
+          shieldFlash = p > 0.35 && p < 0.44 ? 0.45 : 0;
+        } else if (isCanon) {
+          const bp = clamp((p - 0.58) / 0.22, 0, 1);
+          assassinReach = lerp(0.55, 1.0, bp);
+          heroesKnocked = clamp(bp * 1.4, 0, 1);
+        } else {
+          const wp = clamp((p - 0.58) / 0.34, 0, 1);
+          assassinReach = lerp(0.55, 0.06, wp);
+          sorceressHurt = wp < 0.75 ? 1 - wp : 0;
+          shieldFlash = wp < 0.45 ? 1 - wp / 0.45 : 0;
+        }
+        const xavierKilled = isCanon && p >= 0.80;
+        const repelled = !isCanon && p >= 0.60;
 
-        this.sentry = { alpha: 1, x: NAMOR_X, y: 278, scale: 1.28, pose: "hold", solarPower: xavierKilled ? 0.3 : 1.0, voidLevel: xavierKilled ? clamp((p - 0.78) / 0.22, 0, 0.5) : 0 };
-        this.pip = { alpha: 1, assassinProgress: assassinReach, xavierDead: xavierKilled, shieldFlash: repelled && p < 0.82 ? (1 - (p - 0.65) / 0.17) : 0, interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: xavierKilled };
+        this.sentry = { alpha: 1, x: NAMOR_X, y: 278, scale: 1.28, pose: "hold", solarPower: xavierKilled ? 0.3 : 1.0, voidLevel: xavierKilled ? clamp((p - 0.80) / 0.20, 0, 0.5) : 0 };
+        this.pip = {
+          alpha: 1, assassinProgress: assassinReach, xavierDead: xavierKilled,
+          shieldFlash, sorceressHurt, clashJolt: clashLock ? 0.55 : shieldFlash,
+          clashLock, heroesKnocked, wave: 2, clashHits: 1, clashNeeded: 3,
+          interactive: false, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: xavierKilled,
+        };
 
         if (xavierKilled && !scrub && !this.flags.void) {
           this.flags.void = true;
@@ -630,10 +670,10 @@ window.SentryGame = window.SentryGame || {};
         this.audio.updateAmbient(scrub ? 0 : 0.75, xavierKilled ? "void" : "solar", !scrub);
         this._setPhaseUI(this._tr("sen.act4", "4. Tập kích Giáo sư X"), xavierKilled ? "void" : "gold");
         if (xavierKilled) this._showSub("SENTRY • ROBERT REYNOLDS", this._tr("sen.q.prof", "“GIÁO SƯ!!”"), true);
-        else if (repelled) this._showSub("GAMBIT & YELENA • WHAT IF DEFENSE", this._tr("sen.q.solar_win", "Giáo sư X được bảo vệ an toàn!"), true);
-        else this._showSub("GAMBIT & YELENA vs DOOM ASSASSIN", this._tr("sen.q.ambush", "Gambit & Yelena Belova xả thân chiến đấu bảo vệ Giáo sư X!"), true);
+        else if (repelled) this._showSub("GAMBIT & YELENA • X-SLASH FINISHER!", this._tr("sen.q.solar_win", "Giáo sư X được bảo vệ an toàn!"), true);
+        else this._showSub("GAMBIT & YELENA vs LATVERIAN SORCERESS", this._tr("sen.q.ambush", "Gambit & Yelena vật lộn quyết liệt với nữ phù thủy mặt nạ Latveria!"), true);
 
-        this._updateHUD(Math.round((1 - this.earthDescend) * 100), xavierKilled ? "0% LOST" : "100%", xavierKilled ? "VOID RISING" : "FULL POWER", xavierKilled ? 18 : 96, xavierKilled ? "LINK SHATTERED" : "GAMBIT+YELENA HOLD", xavierKilled ? "THE VOID!" : "DEFENDED", xavierKilled ? "void" : "solar");
+        this._updateHUD(Math.round((1 - this.earthDescend) * 100), xavierKilled ? "0% LOST" : "100%", xavierKilled ? "VOID RISING" : "FULL POWER", xavierKilled ? 18 : 96, xavierKilled ? "LINK SHATTERED" : "GAMBIT+YELENA CLASH", xavierKilled ? "THE VOID!" : clashLock ? "WEAPON LOCK!" : "DEFENDED", xavierKilled ? "void" : "solar");
       }
 
       // ---- ACT 5 (74-88%): CANON THE VOID FALL vs WHAT-IF SOLAR ERUPTION ----
@@ -710,6 +750,8 @@ window.SentryGame = window.SentryGame || {};
       ps.stageTime += dt;
       this.solarFlash = Math.max(0, this.solarFlash - rawDt * 1.8);
       this.pip.shieldFlash = Math.max(0, this.pip.shieldFlash - rawDt * 2.4);
+      this.pip.sorceressHurt = Math.max(0, (this.pip.sorceressHurt || 0) - rawDt * 2.2);
+      this.pip.clashJolt = Math.max(0, (this.pip.clashJolt || 0) - rawDt * 2.8);
       this.orbitalRevealP = 0;
       this.orbitalCanonP = 0;
       this.orbitalWhatIfP = 0;
@@ -742,13 +784,20 @@ window.SentryGame = window.SentryGame || {};
 
         this.sentry = { alpha: 1, x: NAMOR_X, y: lerp(375, 222, ps.separation / 100), scale: 1.28, pose: ps.holdingSpace ? "solar" : "hold", solarPower: ps.holdingSpace ? 1 : 0.72, voidLevel: 0 };
 
-        const waveSpeed = 0.24 + ps.assassinWave * 0.055;
+        const waveSpeed = ps.assassinWave === 2 ? 0.19 : 0.17 + ps.assassinWave * 0.04;
         ps.assassinProg = clamp(ps.assassinProg + waveSpeed * dt, 0, 1);
-        this.pip = { alpha: 1, assassinProgress: ps.assassinProg, xavierDead: false, shieldFlash: this.pip.shieldFlash, interactive: true, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: false };
+        const isClashLock = ps.assassinWave === 2 && ps.assassinProg > 0.15;
+        this.pip = {
+          alpha: 1, assassinProgress: ps.assassinProg, xavierDead: false,
+          shieldFlash: this.pip.shieldFlash, sorceressHurt: this.pip.sorceressHurt,
+          clashJolt: this.pip.clashJolt, clashLock: isClashLock, heroesKnocked: ps.assassinProg > 0.8 ? (ps.assassinProg - 0.8) / 0.2 : 0,
+          wave: ps.assassinWave, clashHits: ps.clashHits, clashNeeded: ps.clashNeeded,
+          interactive: true, sentryX: this.sentry.x, sentryY: this.sentry.y - 35, linkBroken: false,
+        };
 
-        this.dom.actionTimerFill.style.width = `${((ps.assassinWave - 1) / 3) * 100}%`;
+        this.dom.actionTimerFill.style.width = `${(((ps.assassinWave - 1) + ps.clashHits / Math.max(1, ps.clashNeeded)) / 3) * 100}%`;
         this.audio.updateAmbient(0.8, "solar", true);
-        this._updateHUD(Math.round(ps.separation), `WAVE ${ps.assassinWave}/3`, "SOLAR HOLD", Math.round(ps.separation), "GAMBIT+YELENA & SENTRY", ps.assassinProg > 0.55 ? "DEFEND X!" : "HOLDING", "solar");
+        this._updateHUD(Math.round(ps.separation), `WAVE ${ps.assassinWave}/3`, "SOLAR HOLD", Math.round(ps.separation), "GAMBIT+YELENA CLASH", isClashLock ? "WEAPON LOCK!" : ps.assassinProg > 0.5 ? "COUNTER [E]!" : "HOLDING", "solar");
 
         if (ps.assassinProg >= 0.99 || ps.separation <= 6) {
           ps.stage = "void_fall";

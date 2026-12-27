@@ -13,6 +13,7 @@ window.CyclopsGame = window.CyclopsGame || {};
       this.ctx = null;
       this.master = null;
       this.muted = false;
+      this._unlockedAt = 0;
 
       // Continuous Optic Beam nodes
       this.beamOsc1 = null;
@@ -24,11 +25,19 @@ window.CyclopsGame = window.CyclopsGame || {};
 
     init() {
       if (this.ctx) {
-        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-        return true;
+        if (this.ctx.state === "suspended") {
+          return this.ctx.resume().then(() => {
+            if (this.ctx.state === "running") {
+              this._unlockedAt = performance.now();
+              return true;
+            }
+            return false;
+          }).catch(() => false);
+        }
+        return Promise.resolve(this.ctx.state === "running");
       }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return false;
+      if (!AudioCtx) return Promise.resolve(false);
       try {
         this.ctx = new AudioCtx();
         this.master = this.ctx.createGain();
@@ -44,10 +53,24 @@ window.CyclopsGame = window.CyclopsGame || {};
         this.master.connect(comp);
         comp.connect(this.ctx.destination);
         this._setupBeamSynth();
-        return true;
+        if (this.ctx.state === "running") this._unlockedAt = performance.now();
+        if (this.ctx.state === "suspended") {
+          return this.ctx.resume().then(() => {
+            if (this.ctx.state === "running") {
+              this._unlockedAt = performance.now();
+              return true;
+            }
+            return false;
+          }).catch(() => false);
+        }
+        return Promise.resolve(true);
       } catch (e) {
-        return false;
+        return Promise.resolve(false);
       }
+    }
+
+    isRunning() {
+      return !!(this.ctx && this.ctx.state === "running");
     }
 
     setMuted(muted) {
@@ -58,7 +81,12 @@ window.CyclopsGame = window.CyclopsGame || {};
     }
 
     toggleMute() {
+      const wasBlocked = !this.muted && (!this.isRunning() || performance.now() - this._unlockedAt < 350);
       this.init();
+      if (wasBlocked) {
+        this.setMuted(false);
+        return false;
+      }
       this.setMuted(!this.muted);
       return this.muted;
     }

@@ -162,25 +162,27 @@ html, body {
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68), 0 0 32px rgba(239, 68, 68, 0.2);
 }
 
-/* Poster Stage */
+/* Poster Stage (Live 60fps Game Engine Preview!) */
 .poster-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #05070e;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: #04060c;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
 }
 
-.poster-svg {
+.poster-canvas {
   display: block;
   width: 100%;
   height: 100%;
-  transition: transform 0.35s ease;
 }
 
-.chapter-card:hover .poster-svg {
-  transform: scale(1.035);
+.poster-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.25) 0%, rgba(4, 6, 12, 0) 32%, rgba(4, 6, 12, 0.55) 100%);
 }
 
 .chapter-badge {
@@ -197,14 +199,14 @@ html, body {
 }
 
 .badge-tobey {
-  background: rgba(14, 116, 144, 0.55);
-  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(14, 116, 144, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.6);
   color: #e0f2fe;
 }
 
 .badge-cyclops {
-  background: rgba(153, 27, 27, 0.58);
-  border: 1px solid rgba(248, 113, 113, 0.6);
+  background: rgba(153, 27, 27, 0.64);
+  border: 1px solid rgba(248, 113, 113, 0.65);
   color: #fee2e2;
 }
 
@@ -212,14 +214,27 @@ html, body {
   position: absolute;
   top: 12px;
   right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 9px;
-  border-radius: 6px;
-  background: rgba(6, 78, 59, 0.78);
-  border: 1px solid rgba(52, 211, 153, 0.55);
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(52, 211, 153, 0.6);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
   color: #a7f3d0;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  animation: pulseLed 1.1s infinite ease-in-out;
 }
 
 /* Card Body */

@@ -161,6 +161,7 @@ window.TobeyGame = window.TobeyGame || {};
         btnSuit: document.getElementById("btn-suit"),
         suitLabel: document.getElementById("suit-label"),
         btnAudio: document.getElementById("btn-audio"),
+        btnUnlockAudio: document.getElementById("btn-unlock-audio"),
         iconSoundOn: document.getElementById("icon-sound-on"),
         iconSoundOff: document.getElementById("icon-sound-off"),
         btnPlayPause: document.getElementById("btn-play-pause"),
@@ -176,10 +177,39 @@ window.TobeyGame = window.TobeyGame || {};
       };
     }
 
+    _syncAudioPrompt() {
+      if (!this.dom.btnUnlockAudio) return;
+      const blocked = !this.audio.muted && !this.audio.isRunning();
+      this.dom.btnUnlockAudio.classList.toggle("hidden", !blocked);
+    }
+
     _bindUI() {
-      const unlockAudio = () => this.audio.init();
-      window.addEventListener("pointerdown", unlockAudio, { once: true });
-      window.addEventListener("keydown", unlockAudio, { once: true });
+      const unlockAudio = (e) => {
+        if (e && e.target && e.target.closest && e.target.closest("#btn-audio")) return;
+        Promise.resolve(this.audio.init()).then((ok) => {
+          this._syncAudioPrompt();
+          if (ok) {
+            window.removeEventListener("pointerdown", unlockAudio, true);
+            window.removeEventListener("click", unlockAudio, true);
+            window.removeEventListener("touchstart", unlockAudio, true);
+            window.removeEventListener("keydown", unlockAudio, true);
+          }
+        });
+      };
+
+      // Immediately try unlocking audio on page load (works automatically after same-origin hub navigation!)
+      unlockAudio();
+      setTimeout(() => this._syncAudioPrompt(), 120);
+      window.addEventListener("pointerdown", unlockAudio, true);
+      window.addEventListener("click", unlockAudio, true);
+      window.addEventListener("touchstart", unlockAudio, true);
+      window.addEventListener("keydown", unlockAudio, true);
+      if (this.dom.btnUnlockAudio) {
+        this.dom.btnUnlockAudio.addEventListener("click", (e) => {
+          e.stopPropagation();
+          unlockAudio();
+        });
+      }
 
       // Sliders
       this.dom.sliderAngle.addEventListener("input", (e) => {
@@ -216,12 +246,13 @@ window.TobeyGame = window.TobeyGame || {};
         this.dom.suitLabel.textContent = this.unmasked ? "Unmasked (Phim gốc)" : "Mặt nạ Raimi";
       });
 
-      // Audio mute toggle
+      // Audio mute toggle (smartly unlocks instead of muting if autoplay was suspended!)
       this.dom.btnAudio.addEventListener("click", () => {
         const muted = this.audio.toggleMute();
         this.dom.btnAudio.classList.toggle("muted", muted);
         this.dom.iconSoundOn.classList.toggle("hidden", muted);
         this.dom.iconSoundOff.classList.toggle("hidden", !muted);
+        Promise.resolve(this.audio.init()).then(() => this._syncAudioPrompt());
       });
 
       // Pause / Play

@@ -137,6 +137,7 @@ window.CyclopsGame = window.CyclopsGame || {};
         btnModeCinematic: g("btn-mode-cinematic"),
         btnModePlay: g("btn-mode-play"),
         btnAudio: g("btn-audio"),
+        btnUnlockAudio: g("btn-unlock-audio"),
         iconSoundOn: g("icon-sound-on"),
         iconSoundOff: g("icon-sound-off"),
         btnPlayPause: g("btn-play-pause"),
@@ -148,10 +149,39 @@ window.CyclopsGame = window.CyclopsGame || {};
       };
     }
 
+    _syncAudioPrompt() {
+      if (!this.dom.btnUnlockAudio) return;
+      const blocked = !this.audio.muted && !this.audio.isRunning();
+      this.dom.btnUnlockAudio.classList.toggle("hidden", !blocked);
+    }
+
     _bindUI() {
-      const unlock = () => this.audio.init();
-      window.addEventListener("pointerdown", unlock, { once: true });
-      window.addEventListener("keydown", unlock, { once: true });
+      const unlock = (e) => {
+        if (e && e.target && e.target.closest && e.target.closest("#btn-audio")) return;
+        Promise.resolve(this.audio.init()).then((ok) => {
+          this._syncAudioPrompt();
+          if (ok) {
+            window.removeEventListener("pointerdown", unlock, true);
+            window.removeEventListener("click", unlock, true);
+            window.removeEventListener("touchstart", unlock, true);
+            window.removeEventListener("keydown", unlock, true);
+          }
+        });
+      };
+
+      // Immediately attempt audio unlock on load (works seamlessly after Hub click!)
+      unlock();
+      setTimeout(() => this._syncAudioPrompt(), 120);
+      window.addEventListener("pointerdown", unlock, true);
+      window.addEventListener("click", unlock, true);
+      window.addEventListener("touchstart", unlock, true);
+      window.addEventListener("keydown", unlock, true);
+      if (this.dom.btnUnlockAudio) {
+        this.dom.btnUnlockAudio.addEventListener("click", (e) => {
+          e.stopPropagation();
+          unlock();
+        });
+      }
 
       this.dom.btnModeCinematic.addEventListener("click", () => { unlock(); this.setMode("cinematic"); });
       this.dom.btnModePlay.addEventListener("click", () => { unlock(); this.setMode("play"); });
@@ -161,6 +191,7 @@ window.CyclopsGame = window.CyclopsGame || {};
         this.dom.btnAudio.classList.toggle("muted", m);
         this.dom.iconSoundOn.classList.toggle("hidden", m);
         this.dom.iconSoundOff.classList.toggle("hidden", !m);
+        Promise.resolve(this.audio.init()).then(() => this._syncAudioPrompt());
       });
 
       this.dom.btnPlayPause.addEventListener("click", () => { unlock(); this.togglePause(); });

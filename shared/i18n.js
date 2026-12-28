@@ -180,6 +180,20 @@
       ja: "ライブプレビュー",
       ko: "라이브 프리뷰",
     },
+    "hub.plays": {
+      vi: "lượt chơi",
+      en: "plays",
+      zh: "次游玩",
+      ja: "回プレイ",
+      ko: "회 플레이",
+    },
+    "hub.total_plays": {
+      vi: "lượt tham gia",
+      en: "total plays",
+      zh: "总参与人次",
+      ja: "総プレイ数",
+      ko: "누적 참여",
+    },
     "hub.ch1.badge": {
       vi: "CHƯƠNG I • EARTH-96283",
       en: "CHAPTER I • EARTH-96283",

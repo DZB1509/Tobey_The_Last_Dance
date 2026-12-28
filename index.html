@@ -28,6 +28,11 @@
       </p>
       <div class="hero-meta-pills">
         <span class="meta-pill" data-i18n="hub.meta1">3 Chương sẵn sàng</span>
+        <span class="meta-pill meta-pill-plays">
+          <span class="plays-icon" aria-hidden="true">▶</span>
+          <strong data-play-total>78</strong>
+          <span data-i18n="hub.total_plays">lượt tham gia</span>
+        </span>
         <span class="meta-pill" data-i18n="hub.meta2">Chế độ Điện ảnh &amp; Chơi nhanh</span>
         <span class="meta-pill" data-i18n="hub.meta3">5 Ngôn ngữ • Web Audio</span>
       </div>
@@ -43,6 +48,11 @@
             <div class="poster-vignette"></div>
             <div class="chapter-badge badge-tobey" data-i18n="hub.ch1.badge">CHƯƠNG I • EARTH-96283</div>
             <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
+            <div class="play-count-badge" data-play-counter="tobey" data-play-base="26">
+              <span class="play-count-icon" aria-hidden="true">▶</span>
+              <strong class="play-count-num">26</strong>
+              <span class="play-count-label" data-i18n="hub.plays">lượt chơi</span>
+            </div>
           </div>
 
           <div class="card-body">
@@ -72,6 +82,11 @@
             <div class="poster-vignette"></div>
             <div class="chapter-badge badge-cyclops" data-i18n="hub.ch2.badge">CHƯƠNG II • X-MEN LEGACY</div>
             <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
+            <div class="play-count-badge" data-play-counter="cyclops" data-play-base="26">
+              <span class="play-count-icon" aria-hidden="true">▶</span>
+              <strong class="play-count-num">26</strong>
+              <span class="play-count-label" data-i18n="hub.plays">lượt chơi</span>
+            </div>
           </div>
 
           <div class="card-body">
@@ -101,6 +116,11 @@
             <div class="poster-vignette"></div>
             <div class="chapter-badge badge-sentry" data-i18n="hub.ch3.badge">CHƯƠNG III • TWIN-EARTH INCURSION</div>
             <div class="status-live"><span class="live-dot"></span> <span data-i18n="hub.live">XEM TRỰC TIẾP</span></div>
+            <div class="play-count-badge" data-play-counter="sentry" data-play-base="26">
+              <span class="play-count-icon" aria-hidden="true">▶</span>
+              <strong class="play-count-num">26</strong>
+              <span class="play-count-label" data-i18n="hub.plays">lượt chơi</span>
+            </div>
           </div>
 
           <div class="card-body">
@@ -122,7 +142,10 @@
         </a>
       </article>
 
-      <!-- CHAPTER IV: EXPANSION SLOT -->
+      <!-- CHAPTER IV: EXPANSION SLOT
+           Future chapters auto-connect to shared/play-counter.js:
+           Add a play-count-badge with data-play-counter + data-play-base="26" on the card,
+           and add data-chapter-id on the new chapter page's body element. -->
       <article class="chapter-card card-upcoming" aria-label="Chapter IV Coming Soon">
         <div class="upcoming-inner">
           <div class="rift-emblem">
@@ -149,8 +172,9 @@
     </footer>
   </div>
 
-  <!-- Shared 5-Language System + Real 2D Game Renderers for 60fps Live Previews -->
+  <!-- Shared 5-Language System + Global Play Counter + Real 2D Game Renderers for 60fps Live Previews -->
   <script defer src="./shared/i18n.js"></script>
+  <script defer src="./shared/play-counter.js"></script>
   <script defer src="./tobey/src/vfx.js"></script>
   <script defer src="./tobey/src/characters.js"></script>
   <script defer src="./cyclops/src/vfx.js"></script>
